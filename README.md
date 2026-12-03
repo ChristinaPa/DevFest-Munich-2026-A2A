@@ -16,8 +16,7 @@ description: Demo from my DevFest Munich 2026 talk. A LangGraph agent on Azure C
 
 > [!NOTE]
 > 🎤 **Built for [DevFest Munich 2026](https://devfestmunich.de)**, "Munich Innovates: AI, Cloud & Beyond".
-> This is the demo from the talk **From MCP to A2A** by
-> [Christina Pardali](https://christinapa.github.io/) (Microsoft EMEA),
+> This is the demo from the talk **From MCP to A2A**,
 > Saturday, December 5, 2026, at Google Munich (Safety Engineering Center).
 >
 > DevFest Munich is a community conference organized by GDG Munich and GDG Cloud
