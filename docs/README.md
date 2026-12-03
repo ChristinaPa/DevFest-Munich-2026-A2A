@@ -1,0 +1,16 @@
+---
+title: Documentation
+description: Guides for deploying the A2A travel assistant and for understanding how the Agent2Agent protocol is used in it
+---
+
+## 📚 Documentation
+
+Pick the guide that matches what you want to do.
+
+| Guide                                       | Read it when you want to...                                                        |
+|---------------------------------------------|------------------------------------------------------------------------------------|
+| [How A2A works here](a2a-protocol.md)       | Understand Agent Cards, Tasks, and Artifacts, and where each one lives in the code |
+| [Deployment and credentials](deployment.md) | Deploy all three agents and set up keyless Azure-to-Google authentication          |
+
+New here? Start with the [main README](../README.md) for the big picture, then
+come back for the details.

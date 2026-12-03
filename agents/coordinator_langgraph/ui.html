@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Travel Coordinator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0f1624; --panel:#1a2336; --text:#e8edf5; --muted:#93a1b8; --azure:#3b9cff; --ok:#3ecf8e; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100vh; }
+  header { padding:14px 20px; border-bottom:1px solid #26324a; }
+  header b { font-size:18px; } header span { color:var(--muted); margin-left:8px; }
+  #chat { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; max-width:900px; width:100%; margin:0 auto; }
+  .msg { padding:12px 16px; border-radius:12px; white-space:pre-wrap; max-width:85%; }
+  .user { align-self:flex-end; background:var(--azure); color:#fff; }
+  .bot { align-self:flex-start; background:var(--panel); }
+  .meta { font-size:12px; color:var(--muted); margin-top:8px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-weight:600; font-size:12px; }
+  .APPROVED { background:var(--ok); color:#06291a; } .REJECTED { background:var(--bad); color:#3a0808; }
+  details { margin-top:8px; font-size:13px; } summary { cursor:pointer; color:var(--muted); }
+  details pre { white-space:pre-wrap; background:#0b111c; padding:8px; border-radius:8px; max-height:300px; overflow:auto; }
+  .steps { list-style:none; margin:0; padding:0; font-size:13.5px; white-space:normal; }
+  .steps li { display:flex; gap:10px; padding:2px 0; color:var(--muted); }
+  .steps li .t { min-width:48px; text-align:right; font-variant-numeric:tabular-nums; opacity:.7; }
+  .steps li.live { color:var(--text); }
+  .steps li.live .icon { animation:pulse 1s ease-in-out infinite; }
+  .steps li.err { color:var(--bad); }
+  @keyframes pulse { 50% { opacity:.3; } }
+  .answer { margin-top:10px; padding-top:10px; border-top:1px solid #33415c; }
+  form { display:flex; gap:10px; padding:14px 20px; border-top:1px solid #26324a; max-width:900px; width:100%; margin:0 auto; }
+  textarea { flex:1; resize:none; height:64px; padding:10px; border-radius:10px; border:1px solid #33415c; background:var(--panel); color:var(--text); font:inherit; }
+  button { padding:0 22px; border:0; border-radius:10px; background:var(--azure); color:#fff; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+</style>
+</head>
+<body>
+<header><b>🧭 Travel Coordinator</b><span>LangGraph → Foundry policy agent + ADK booking agent over A2A</span></header>
+<div id="chat"></div>
+<form id="f">
+  <textarea id="q" placeholder="Describe your trip... (Enter to send, Shift+Enter for new line)"></textarea>
+  <button id="send">Send</button>
+</form>
+<script>
+const chat = document.getElementById("chat"), q = document.getElementById("q"), send = document.getElementById("send");
+q.value = "I am Christina from Berlin. I am speaking at a conference in Munich, 2026-12-14 to 2026-12-16. Budget EUR 1,200.";
+
+function add(cls, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.textContent = text;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+
+function details(label, body) {
+  const el = document.createElement("details");
+  const s = document.createElement("summary"); s.textContent = label;
+  const p = document.createElement("pre"); p.textContent = body;
+  el.append(s, p);
+  return el;
+}
+
+const AGENTS = { policy: "Policy agent (Microsoft Foundry)", booking: "Booking agent (Google Agent Engine)" };
+
+// Turn a raw trace event into a readable progress line: [icon, text].
+function describe(e) {
+  const peer = AGENTS[e.to] || AGENTS[e.from] || e.to || e.from;
+  if (e.kind === "node") {
+    if (e.title.includes("extract_trip")) return ["🧠", "Coordinator is reading your request (LLM)"];
+    if (e.title.includes("check_policy")) return ["📋", "Checking the travel policy"];
+    if (e.title.includes("find_options")) return ["✈️", "Looking for flights and hotels"];
+    if (e.title.includes("compose_answer")) return ["✍️", "Coordinator is writing the final answer (LLM)"];
+  }
+  if (e.kind === "state" && e.detail && e.detail.destination_city) {
+    const d = e.detail;
+    return ["✅", `Understood: ${d.traveler}, ${d.origin_city} → ${d.destination_city}, ${d.departure_date} to ${d.return_date}`];
+  }
+  if (e.kind === "auth") return ["🔐", e.title];
+  if (e.kind === "request" && e.title === "GET Agent Card") return ["🔎", `Discovering the ${peer} via its A2A Agent Card`];
+  if (e.kind === "response" && e.title.startsWith("Agent Card")) return ["🤝", `Found ${e.title.replace("Agent Card: ", "")}`];
+  if (e.kind === "request" && e.title.startsWith("SendMessage")) return ["📨", `Sending the request to the ${peer} over A2A`];
+  if (e.kind === "request" && e.title.startsWith("GetTask")) return ["⏳", `Waiting for the ${peer} to finish`];
+  if (e.kind === "response" && e.title.startsWith("Task")) return ["⏳", `${peer}: ${e.title.replace("Task ", "").toLowerCase()}`];
+  if (e.kind === "artifact") return ["📦", `${peer} replied`];
+  if (e.kind === "route") {
+    const m = e.title.match(/DECISION=(\w+)/);
+    return ["🧭", m ? `Policy decision: ${m[1]}` : e.title];
+  }
+  if (e.kind === "error") return ["❌", `${e.title}: ${e.detail || ""}`];
+  if (e.title === "POST /trip") return null;
+  return ["•", e.title];
+}
+
+async function ask(text) {
+  add("user", text);
+  const bot = add("bot", "");
+  const steps = document.createElement("ul");
+  steps.className = "steps";
+  bot.appendChild(steps);
+  const started = performance.now();
+  let live = null;
+  const step = (icon, label, t_ms, cls = "") => {
+    if (live) live.classList.remove("live");
+    const li = document.createElement("li");
+    li.className = cls || "live";
+    li.innerHTML = `<span class="t"></span><span class="icon"></span><span class="label"></span>`;
+    li.querySelector(".t").textContent = (t_ms / 1000).toFixed(1) + " s";
+    li.querySelector(".icon").textContent = icon;
+    li.querySelector(".label").textContent = label;
+    steps.appendChild(li);
+    live = cls ? null : li;
+    chat.scrollTop = chat.scrollHeight;
+  };
+  step("🚀", "Sent to the coordinator", 0);
+  send.disabled = true;
+  try {
+    const r = await fetch("trip/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: text }) });
+    if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "", res = null;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (!line) continue;
+        const msg = JSON.parse(line);
+        if (msg.type === "event") {
+          const d = describe(msg);
+          if (d) step(d[0], d[1], msg.t_ms, msg.kind === "error" ? "err" : "");
+        } else if (msg.type === "error") {
+          throw new Error(msg.message);
+        } else if (msg.type === "result") {
+          res = msg;
+        }
+      }
+    }
+    if (!res) throw new Error("The stream ended without a result.");
+    step("🏁", "Done", res.duration_ms, "done");
+    const answer = document.createElement("div");
+    answer.className = "answer";
+    answer.textContent = res.final_answer;
+    bot.appendChild(answer);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    if (res.policy_decision) {
+      const pill = document.createElement("span");
+      pill.className = "pill " + res.policy_decision; pill.textContent = res.policy_decision;
+      meta.append(pill, " ");
+    }
+    meta.append(`${(res.duration_ms / 1000).toFixed(1)} s · ${res.trace ? res.trace.length : 0} trace steps`);
+    bot.appendChild(meta);
+    if (res.policy_response) bot.appendChild(details("Policy agent response", res.policy_response));
+    if (res.booking_response) bot.appendChild(details("Booking agent response", res.booking_response));
+    if (res.trace) bot.appendChild(details("Trace", JSON.stringify(res.trace, null, 2)));
+  } catch (e) {
+    step("❌", "Error: " + e.message, performance.now() - started, "err");
+  } finally {
+    if (live) live.classList.remove("live");
+    send.disabled = false;
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+document.getElementById("f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = q.value.trim();
+  if (!text || send.disabled) return;
+  q.value = "";
+  ask(text);
+});
+q.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("f").requestSubmit(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Upload only what Cloud Build needs to deploy the Booking agent.
+*
+!agents/
+agents/*
+!agents/booking_adk/
+agents/booking_adk/__pycache__/

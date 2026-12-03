@@ -1,0 +1,5 @@
+*
+!agents/
+agents/*
+!agents/coordinator_langgraph/
+**/__pycache__

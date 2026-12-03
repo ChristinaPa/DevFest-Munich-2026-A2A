@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Secrets - never commit real credentials
+.env
+
+# Presenter-only material, kept out of the public repo
+DevFest-Munich-2026-presenter-notes.md
+demo/
+
+# Editors / OS
+.DS_Store
+.idea/

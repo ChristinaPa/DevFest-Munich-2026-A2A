@@ -1,0 +1,43 @@
+// Application Insights (Logs) queries for the travel demo.
+// Run them in the Application Insights resource that the coordinator writes to
+// (and that you connected to the Foundry project).
+
+// 1. Last 20 trips, slowest first
+requests
+| where timestamp > ago(1d) and name has "/trip"
+| project timestamp, operation_Id, duration, resultCode, success
+| order by duration desc
+| take 20
+
+// 2. Everything in one trip: coordinator request, LLM calls, A2A calls,
+//    and Foundry's server-side spans when they share the trace ID.
+let trip = "<operation_Id from query 1>";
+union requests, dependencies
+| where operation_Id == trip
+| project timestamp, itemType, name, target, duration, success,
+          peer = tostring(customDimensions["a2a.peer"]),
+          task = tostring(customDimensions["a2a.task_id"])
+| order by timestamp asc
+
+// 3. Where the time goes, per remote agent and per LLM call (p50 / p95)
+dependencies
+| where timestamp > ago(1d)
+| extend op = tostring(customDimensions["gen_ai.operation.name"]),
+         agent = tostring(customDimensions["gen_ai.agent.name"])
+| where op in ("invoke_agent", "chat") or target has_any ("aiplatform.googleapis.com", "services.ai.azure.com")
+| summarize calls = count(), p50 = percentile(duration, 50), p95 = percentile(duration, 95)
+          by name, agent
+| order by p95 desc
+
+// 4. Find the A2A task the booking agent ran for a trip, then search Cloud Trace
+//    (or the Agent Engine Traces tab) for the same trace ID or task ID.
+dependencies
+| where timestamp > ago(1d) and tostring(customDimensions["a2a.peer"]) == "booking"
+| project timestamp, operation_Id, task = tostring(customDimensions["a2a.task_id"]), duration
+
+// 5. Failed A2A calls
+dependencies
+| where timestamp > ago(7d) and success == false
+| where target has_any ("aiplatform.googleapis.com", "services.ai.azure.com")
+| project timestamp, operation_Id, name, target, resultCode, duration
+| order by timestamp desc

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": { "value": "${AZURE_ENV_NAME}" },
+    "location": { "value": "${AZURE_LOCATION}" },
+    "foundryAccountName": { "value": "${FOUNDRY_ACCOUNT_NAME}" },
+    "foundryResourceGroupName": { "value": "${FOUNDRY_RESOURCE_GROUP}" },
+    "foundryProjectEndpoint": { "value": "${FOUNDRY_PROJECT_ENDPOINT}" },
+    "foundryModelDeploymentName": { "value": "${FOUNDRY_MODEL_DEPLOYMENT_NAME=gpt-4.1-mini}" },
+    "foundryPolicyAgentName": { "value": "${FOUNDRY_POLICY_AGENT_NAME=travel-policy-agent}" },
+    "bookingAgentEngineResource": { "value": "${BOOKING_AGENT_ENGINE_RESOURCE}" },
+    "googleCloudLocation": { "value": "${GOOGLE_CLOUD_LOCATION=europe-west4}" },
+    "gcpWifProvider": { "value": "${GCP_WIF_PROVIDER}" },
+    "gcpWifEntraAudience": { "value": "${GCP_WIF_ENTRA_AUDIENCE}" },
+    "apiAuthClientId": { "value": "${API_AUTH_CLIENT_ID=}" }
+  }
+}

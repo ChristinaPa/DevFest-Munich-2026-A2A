@@ -1,0 +1,9 @@
+# Optional tracing packages for the coordinator (observability/tracing.py).
+# The coordinator image already has the first two.
+azure-monitor-opentelemetry>=1.6
+opentelemetry-instrumentation-httpx>=0.48b0
+langchain-azure-ai[opentelemetry]>=1.0
+opentelemetry-exporter-otlp-proto-http>=1.30
+
+# Booking agent on Agent Engine, only for add_azure_monitor_export():
+# azure-monitor-opentelemetry-exporter>=1.0.0b40
