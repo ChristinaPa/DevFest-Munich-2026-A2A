@@ -22,8 +22,8 @@ description: Demo from my DevFest Munich 2026 talk. A LangGraph agent on Azure C
 > DevFest Munich is a community conference organized by GDG Munich and GDG Cloud
 > Munich: a full day of talks, hands-on workshops, and live app building for
 > developers, students, researchers, and engineering leaders. The talk explores
-> how the Agent2Agent (A2A) protocol differs from the Model Context Protocol
-> (MCP), and shows agents built with LangGraph, Google ADK, and Microsoft Foundry
+> how the Agent2Agent (A2A) protocol differs from the [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro)
+> (MCP), and shows agents built with [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview), [Google ADK](https://google.github.io/adk-docs/), and Microsoft Foundry
 > working together across clouds.
 
 You type one sentence: *"I'm speaking at a conference in Munich next week, budget EUR 1,200."*
@@ -41,11 +41,11 @@ using the [Agent2Agent (A2A) protocol](https://a2a-protocol.org).
 
 ## 🎭 Meet the cast
 
-| Agent                 | Built with          | Lives on               | Job                                                  |
-|-----------------------|---------------------|------------------------|------------------------------------------------------|
-| 🧭 Travel Coordinator | LangGraph           | Azure Container Apps   | Talks to the employee and runs the show              |
-| 📜 Travel Policy      | Microsoft Foundry   | Foundry Agent Service  | Reads the rulebook and says yes, yes-but, or no      |
-| 🛫 Booking            | Google ADK + Gemini | Vertex AI Agent Engine | Hunts for flights and a hotel within the limits      |
+| Agent                 | Built with          | Lives on                                                                                                   | Job                                                  |
+|-----------------------|---------------------|------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| 🧭 Travel Coordinator | LangGraph           | [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/overview)                          | Talks to the employee and runs the show              |
+| 📜 Travel Policy      | Microsoft Foundry   | [Foundry Agent Service](https://learn.microsoft.com/azure/ai-foundry/agents/overview)                      | Reads the rulebook and says yes, yes-but, or no      |
+| 🛫 Booking            | Google ADK + Gemini | [Vertex AI Agent Engine](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview) | Hunts for flights and a hotel within the limits      |
 
 Why split it up? Because that's how real companies work. HR owns the travel
 policy, the travel desk owns booking, and a platform team owns the assistant.
@@ -98,7 +98,7 @@ flowchart LR
 ```
 
 The fun part: none of the agents know how the others are built. The
-coordinator only knows where their **Agent Cards** live, and the cards tell it
+coordinator only knows where their **[Agent Cards](https://a2a-protocol.org/latest/topics/agent-discovery/)** live, and the cards tell it
 everything else.
 
 ## 🎬 One request, start to finish
@@ -119,8 +119,8 @@ sequenceDiagram
 ```
 
 Each arrow to an agent is an A2A call: the coordinator reads the agent's
-**Agent Card**, sends a message, and gets back a **Task** with the answer as an
-**Artifact**.
+**Agent Card**, sends a message, and gets back a **[Task](https://a2a-protocol.org/latest/topics/key-concepts/)** with the answer as an
+**[Artifact](https://a2a-protocol.org/latest/topics/key-concepts/)**.
 
 > [!TIP]
 > The decision after the policy check is plain Python, not an LLM guess. If the
@@ -149,18 +149,18 @@ flowchart LR
     class F google
 ```
 
-| File                                         | What to look at                                                                     |
-|----------------------------------------------|-------------------------------------------------------------------------------------|
-| `agents/coordinator_langgraph/graph.py`      | The four nodes, the conditional edge, and the two Agent Card URLs                   |
-| `agents/coordinator_langgraph/a2a_client.py` | `discover()` reads a card, `ask()` sends a message and polls the task until it ends |
-| `agents/coordinator_langgraph/auth.py`       | Entra ID for Foundry, Workload Identity Federation for Google, no keys              |
+| File                                         | What to look at                                                                                                                                                                                        |
+|----------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `agents/coordinator_langgraph/graph.py`      | The four nodes, the conditional edge, and the two Agent Card URLs                                                                                                                                      |
+| `agents/coordinator_langgraph/a2a_client.py` | `discover()` reads a card, `ask()` sends a message and polls the task until it ends                                                                                                                    |
+| `agents/coordinator_langgraph/auth.py`       | [Entra ID](https://learn.microsoft.com/entra/fundamentals/whatis) for Foundry, [Workload Identity Federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation) for Google, no keys |
 
 ## 🔐 Zero secrets, zero key files
 
 No API keys. No JSON key files. Nothing to rotate, nothing to leak.
 
-* The coordinator calls Foundry with an Azure managed identity (Entra ID).
-* To reach Google Cloud, that same identity gets an Entra token, and Google STS trades it for a short-lived Google token. That's Workload Identity Federation, and Google IAM decides what the identity may do.
+* The coordinator calls Foundry with an Azure [managed identity](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview) (Entra ID).
+* To reach Google Cloud, that same identity gets an Entra token, and [Google STS](https://docs.cloud.google.com/iam/docs/reference/sts/rest) trades it for a short-lived Google token. That's Workload Identity Federation, and Google IAM decides what the identity may do.
 * The booking agent calls Gemini with Agent Engine's own Google identity.
 
 ```mermaid
@@ -187,7 +187,7 @@ Less than you'd think.
 | 🛫 Booking     | An `AgentExecutor` around the ADK agent, plus `A2aAgent(...)` for hosting         | `agents/booking_adk/a2a_agent.py`              |
 | 🧭 Coordinator | `discover()` and `ask()`, about 150 lines with polling, retries, and card caching | `agents/coordinator_langgraph/a2a_client.py`   |
 
-Foundry speaks JSON-RPC, Agent Engine speaks HTTP+JSON. Same protocol,
+Foundry speaks [JSON-RPC](https://www.jsonrpc.org/specification), Agent Engine speaks HTTP+JSON. Same protocol,
 different dialects, and the A2A SDK picks the right one from each card.
 
 ## 🚀 Run it yourself
@@ -205,7 +205,7 @@ You'll need:
    uv run python -m agents.policy_foundry.setup_foundry_agent
    ```
 
-2. Deploy the booking agent to Agent Engine (Cloud Build does the work):
+2. Deploy the booking agent to Agent Engine ([Cloud Build](https://docs.cloud.google.com/build/docs/overview) does the work):
 
    ```bash
    gcloud builds submit --config agents/booking_adk/cloudbuild.yaml --region europe-west4 .
@@ -229,7 +229,7 @@ You'll need:
 
 > [!NOTE]
 > The one-time Workload Identity Federation setup, and how to protect the
-> coordinator with Entra ID sign-in, are in [docs/deployment.md](docs/deployment.md).
+> coordinator with [Entra ID sign-in](https://learn.microsoft.com/azure/container-apps/authentication), are in [docs/deployment.md](docs/deployment.md).
 
 ### 💻 Run the coordinator on your machine
 

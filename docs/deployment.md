@@ -5,11 +5,11 @@ description: How to deploy the three agents to Microsoft Foundry, Vertex AI Agen
 
 ## What runs where
 
-| Component          | Platform                           | Deployed with                                      | Identity                                       |
-|--------------------|------------------------------------|----------------------------------------------------|------------------------------------------------|
-| Policy agent       | Microsoft Foundry Agent Service    | `agents/policy_foundry/setup_foundry_agent.py`     | Foundry agent identity                         |
-| Booking agent      | Vertex AI Agent Engine             | Cloud Build (`agents/booking_adk/cloudbuild.yaml`) | Agent Engine service agent                     |
-| Coordinator        | Azure Container Apps               | `azd up` (`infra/`, `azure.yaml`)                  | User-assigned managed identity                 |
+| Component          | Platform                                                                                                      | Deployed with                                                                                           | Identity                                                                                                                                 |
+|--------------------|---------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Policy agent       | [Microsoft Foundry Agent Service](https://learn.microsoft.com/azure/ai-foundry/agents/overview)               | `agents/policy_foundry/setup_foundry_agent.py`                                                          | Foundry agent identity                                                                                                                   |
+| Booking agent      | [Vertex AI Agent Engine](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)    | [Cloud Build](https://docs.cloud.google.com/build/docs/overview) (`agents/booking_adk/cloudbuild.yaml`) | Agent Engine service agent                                                                                                               |
+| Coordinator        | [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/overview)                             | `azd up` (`infra/`, `azure.yaml`)                                                                       | User-assigned [managed identity](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview)                 |
 
 No API keys or service account key files are used anywhere.
 
@@ -17,7 +17,7 @@ No API keys or service account key files are used anywhere.
 
 * An Azure subscription with a Foundry project and a chat model deployment (for example `gpt-4.1-mini`)
 * A Google Cloud project with a **paid** billing account. Free-trial accounts can't call current Gemini models on Vertex AI.
-* Azure CLI, Azure Developer CLI (`azd`), Google Cloud CLI (`gcloud`), and Python 3.11+ with [uv](https://docs.astral.sh/uv/)
+* Azure CLI, [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/overview) (`azd`), Google Cloud CLI (`gcloud`), and Python 3.11+ with [uv](https://docs.astral.sh/uv/)
 
 ## 1. Policy agent on Microsoft Foundry
 
@@ -35,8 +35,8 @@ uv run python -m agents.policy_foundry.setup_foundry_agent
 ```
 
 The script indexes `travel_policy.md` into a vector store, creates a new version
-of the Prompt agent with File Search, and then enables Foundry's **native A2A
-endpoint** with an Agent Card. Foundry hosts the A2A server, so there is no
+of the Prompt agent with [File Search](https://learn.microsoft.com/azure/ai-foundry/agents/how-to/tools/file-search), and then enables Foundry's **native [A2A](https://a2a-protocol.org)
+endpoint** with an [Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/). Foundry hosts the A2A server, so there is no
 bridge code. The card is served at:
 
 ```text
@@ -74,7 +74,7 @@ gcloud builds submit --config agents/booking_adk/cloudbuild.yaml --region $REGIO
 
 Cloud Build runs `agents/booking_adk/deploy_agent_engine.py` inside Google
 Cloud, so you don't need the Vertex AI SDK on your machine. The script wraps the
-ADK agent in an `A2aAgent` and deploys it. Find the resource name with:
+[ADK](https://google.github.io/adk-docs/) agent in an `A2aAgent` and deploys it. Find the resource name with:
 
 ```bash
 gcloud ai reasoning-engines list --region $REGION
@@ -94,8 +94,8 @@ authenticated Agent Card at `.../reasoningEngines/<id>/a2a/v1/card`.
 The coordinator must call Agent Engine without a Google key. The trust chain
 works like this:
 
-1. The Container App's managed identity requests an Entra ID token for a dedicated app registration (audience `api://<app-id>`).
-2. Google STS validates that token against a Workload Identity *provider* that trusts your Entra tenant.
+1. The Container App's managed identity requests an [Entra ID](https://learn.microsoft.com/entra/fundamentals/whatis) token for a dedicated app registration (audience `api://<app-id>`).
+2. [Google STS](https://docs.cloud.google.com/iam/docs/reference/sts/rest) validates that token against a [Workload Identity](https://docs.cloud.google.com/iam/docs/workload-identity-federation) *provider* that trusts your Entra tenant.
 3. STS returns a short-lived Google access token for the principal `principal://.../subject/<managed-identity-object-id>`.
 4. That principal has `roles/aiplatform.user`, which allows it to call the Agent Engine A2A endpoint.
 
@@ -144,7 +144,7 @@ azd env set GCP_WIF_ENTRA_AUDIENCE api://<app-id>
 azd up
 ```
 
-`infra/` provisions Log Analytics, Application Insights, Azure Container
+`infra/` provisions Log Analytics, [Application Insights](https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview), Azure Container
 Registry, a user-assigned managed identity (AcrPull + **Foundry User** on the
 Foundry account), a Container Apps environment, and the coordinator app. The
 image is built remotely in ACR, so Docker isn't required locally.

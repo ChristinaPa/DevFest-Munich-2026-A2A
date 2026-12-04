@@ -14,11 +14,11 @@ estimated_reading_time: 10
 
 ## The short answer
 
-Every hop in this demo is HTTP, and every platform speaks OpenTelemetry. The coordinator starts a trace, and its HTTP client puts a W3C `traceparent` header on each A2A call. Each agent then traces its own work with the OpenTelemetry GenAI conventions (`invoke_agent`, `chat`, `execute_tool`):
+Every hop in this demo is HTTP, and every platform speaks [OpenTelemetry](https://opentelemetry.io/docs/). The coordinator starts a trace, and its HTTP client puts a W3C `traceparent` header on each [A2A](https://a2a-protocol.org) call. Each agent then traces its own work with the OpenTelemetry GenAI conventions (`invoke_agent`, `chat`, `execute_tool`):
 
-* Coordinator (LangGraph on Azure Container Apps): Application Insights
-* Policy agent (Microsoft Foundry): Application Insights, built in, no code
-* Booking agent (Google ADK on Agent Engine): Cloud Trace, built in, one setting
+* Coordinator ([LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) on [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/overview)): [Application Insights](https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview)
+* Policy agent ([Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/agents/overview)): Application Insights, built in, no code
+* Booking agent ([Google ADK](https://google.github.io/adk-docs/) on [Agent Engine](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)): [Cloud Trace](https://docs.cloud.google.com/trace/docs/overview), built in, one setting
 
 You correlate the pieces by trace ID, and the A2A task ID is a fallback that always works. If you want one screen for everything, the booking agent can also export its spans to Application Insights.
 
@@ -27,13 +27,13 @@ You correlate the pieces by trace ID, and the A2A task ID is a fallback that alw
 
 ## What is in this folder
 
-| File                   | Purpose                                                                         |
-|------------------------|---------------------------------------------------------------------------------|
-| `tracing.py`           | Coordinator setup: exporter, `traceparent` on A2A calls, LangGraph spans        |
-| `booking_tracing.py`   | Agent Engine telemetry settings, optional export to Application Insights        |
-| `trace_one_request.py` | Runs one request locally and prints the span tree, nothing leaves your machine  |
-| `queries.kql`          | Application Insights queries: slowest trips, one trip end to end, p95 per agent |
-| `requirements.txt`     | Optional packages for the above                                                 |
+| File                   | Purpose                                                                                                                                                    |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `tracing.py`           | Coordinator setup: exporter, `traceparent` on A2A calls, LangGraph spans                                                                                   |
+| `booking_tracing.py`   | Agent Engine telemetry settings, optional export to Application Insights                                                                                   |
+| `trace_one_request.py` | Runs one request locally and prints the span tree, nothing leaves your machine                                                                             |
+| `queries.kql`          | Application Insights [queries](https://learn.microsoft.com/azure/azure-monitor/logs/log-query-overview): slowest trips, one trip end to end, p95 per agent |
+| `requirements.txt`     | Optional packages for the above                                                                                                                            |
 
 ## How one trace crosses three runtimes
 
@@ -123,7 +123,7 @@ No code. Foundry records server-side traces for Prompt agents once the project h
 
 1. In the Foundry portal, open the project and select **Build** > **Agents** > **Traces**.
 2. Select **Connect** and choose the Application Insights resource the coordinator uses (the `appi-...` resource in the resource group `azd up` created). Using the same resource puts both Azure agents in one place.
-3. Send a trip request, then refresh **Traces**. Each policy check shows the model call and the File Search tool call.
+3. Send a trip request, then refresh **Traces**. Each policy check shows the model call and the [File Search](https://learn.microsoft.com/azure/ai-foundry/agents/how-to/tools/file-search) tool call.
 
 You need the **Log Analytics Reader** role on the Application Insights resource to query the traces.
 
@@ -176,7 +176,7 @@ Point every agent at a Collector with `OTEL_EXPORTER_OTLP_ENDPOINT` (the coordin
 Yes. The trace ID crosses on the `traceparent` header. Whether each managed platform continues it is the thing to verify once; if one doesn't, you correlate by A2A task ID, which is on every span the coordinator records. For a single view, use Step 4.
 
 **Does A2A define tracing?**
-No. A2A is JSON-RPC or HTTP+JSON over HTTP, so standard W3C Trace Context headers work unchanged. The A2A Python SDK ships OpenTelemetry instrumentation for its client and server classes.
+No. A2A is [JSON-RPC](https://www.jsonrpc.org/specification) or HTTP+JSON over HTTP, so standard W3C Trace Context headers work unchanged. The A2A Python SDK ships OpenTelemetry instrumentation for its client and server classes.
 
 **Why not just use the demo's own trace?**
 `trace.py` is a teaching aid for one request inside the coordinator. OpenTelemetry gives you every request, the remote agents' internals, durations as metrics, and alerting.

@@ -14,11 +14,11 @@ estimated_reading_time: 4
 
 `replay.html` is a single offline page that plays back real runs of the
 coordinator. It animates every message between the Employee, the Travel
-Coordinator, the Policy agent on Microsoft Foundry, Google STS, and the
-Booking agent on Vertex AI Agent Engine. The Inspector shows the exact payload
-of each step: Agent Cards, SendMessage calls, Task states, and Artifacts.
+Coordinator, the Policy agent on [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/agents/overview), [Google STS](https://docs.cloud.google.com/iam/docs/reference/sts/rest), and the
+Booking agent on [Vertex AI Agent Engine](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview). The Inspector shows the exact payload
+of each step: [Agent Cards](https://a2a-protocol.org/latest/topics/agent-discovery/), [SendMessage](https://a2a-protocol.org/latest/specification/) calls, [Task](https://a2a-protocol.org/latest/topics/key-concepts/) states, and [Artifacts](https://a2a-protocol.org/latest/topics/key-concepts/).
 
-It's a good way to understand A2A before you deploy anything. Open the page
+It's a good way to understand [A2A](https://a2a-protocol.org) before you deploy anything. Open the page
 and step through a run.
 
 | File                   | Purpose                                                                |
