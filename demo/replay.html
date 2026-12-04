@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2A Travel Assistant - recorded run replay</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #171e2e; --panel2: #1e2739; --line: #2c3850; --text: #e8edf7; --muted: #93a0b8;
+    --azure: #2f8fff; --azure-bg: rgba(47, 143, 255, .07); --google: #34a853; --google-bg: rgba(52, 168, 83, .07);
+    --req: #4cc2ff; --resp: #8be28b; --art: #ffcf5a; --auth: #c792ea; --err: #ff6b6b; --node: #ffb86c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; white-space: nowrap; }
+  header h1 small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 6px 12px; border-radius: 18px; cursor: pointer; font-size: 14px; }
+  .tab.active { background: var(--azure); border-color: var(--azure); }
+  .tab kbd { opacity: .6; margin-right: 6px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 14px; padding: 12px 18px; height: calc(100% - 55px); }
+  .left { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+  .right { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .scenario { padding: 10px 14px; display: flex; gap: 16px; align-items: flex-start; }
+  .scenario .req { flex: 1; font-style: italic; }
+  .scenario .meta { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 12px; font-weight: 600; font-size: 13px; }
+  .pill.APPROVED { background: #1f5f33; color: #b8f5c8; }
+  .pill.APPROVED_WITH_CONDITIONS { background: #6b5214; color: #ffe3a1; }
+  .pill.REJECTED { background: #6b1d1d; color: #ffc2c2; }
+  .stage { flex: 1; min-height: 0; padding: 6px; }
+  .stage svg { width: 100%; height: 100%; display: block; }
+  .caption { padding: 12px 16px; font-size: 19px; min-height: 76px; display: flex; gap: 14px; align-items: center; }
+  .caption .clock { font: 600 26px/1 "Cascadia Code", Consolas, monospace; color: var(--art); min-width: 92px; text-align: right; }
+  .caption .text b { color: #fff; }
+  .controls { display: flex; gap: 8px; align-items: center; padding: 8px 12px; }
+  .controls button, .controls select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 15px; cursor: pointer; }
+  .controls button.primary { background: var(--azure); border-color: var(--azure); min-width: 96px; }
+  .controls .progress { flex: 1; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+  .controls .progress div { height: 100%; width: 0; background: var(--azure); transition: width .3s; }
+  .controls .hint { color: var(--muted); font-size: 12px; }
+  .detail { flex: 1.25; min-height: 0; display: flex; flex-direction: column; }
+  .detail h2, .log h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 14px 6px; }
+  .detail .head { padding: 0 14px 8px; border-bottom: 1px solid var(--line); }
+  .detail .head .title { font-size: 17px; font-weight: 600; }
+  .detail .head .sub { color: var(--muted); font-size: 13px; }
+  .detail .body { padding: 10px 14px; overflow: auto; flex: 1; }
+  .detail pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 13px/1.45 "Cascadia Code", Consolas, monospace; }
+  .json .k { color: #82aaff; } .json .s { color: #c3e88d; } .json .n { color: #f78c6c; }
+  .md h1, .md h2, .md h3, .md h4 { margin: .6em 0 .3em; font-size: 16px; }
+  .md p { margin: .4em 0; } .md ul, .md ol { margin: .3em 0; padding-left: 22px; }
+  .md table { border-collapse: collapse; margin: .5em 0; font-size: 13px; }
+  .md td, .md th { border: 1px solid var(--line); padding: 3px 7px; }
+  .md code { background: var(--panel2); padding: 0 4px; border-radius: 3px; }
+  .log { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .log ol { list-style: none; margin: 0; padding: 0 6px 8px; overflow: auto; }
+  .log li { display: grid; grid-template-columns: 58px 18px 1fr; gap: 6px; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; opacity: .38; }
+  .log li.past { opacity: .8; } .log li.current { opacity: 1; background: var(--panel2); outline: 1px solid var(--azure); }
+  .log li .t { color: var(--muted); font-family: Consolas, monospace; text-align: right; }
+  .k-request { color: var(--req); } .k-response { color: var(--resp); } .k-artifact { color: var(--art); }
+  .k-auth { color: var(--auth); } .k-error { color: var(--err); } .k-node, .k-route, .k-state { color: var(--node); }
+  /* SVG */
+  .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; transition: stroke .3s, opacity .4s; }
+  .agent.glow .box { stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 0 10px rgba(255,255,255,.35)); }
+  .agent.skipped { opacity: .3; }
+  .t-title { fill: var(--text); font-size: 17px; font-weight: 700; }
+  .t-sub { fill: var(--muted); font-size: 12.5px; }
+  .t-status { font-size: 12.5px; font-weight: 600; fill: var(--art); }
+  .cloud { stroke-dasharray: 6 5; stroke-width: 1.5; }
+  .cloud-label { font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+  .wire { stroke: var(--line); stroke-width: 2; fill: none; }
+  .wire.hot { stroke: #586a8f; }
+  .gnode rect { fill: var(--panel2); stroke: var(--line); stroke-width: 1.5; transition: all .3s; }
+  .gnode text { fill: var(--muted); font: 13px Consolas, monospace; transition: fill .3s; }
+  .gnode.done rect { stroke: #3d6b48; } .gnode.done text { fill: #b9d9c0; }
+  .gnode.active rect { fill: #4a3a17; stroke: var(--node); stroke-width: 2.5; }
+  .gnode.active text { fill: #fff; font-weight: 700; }
+  .gedge { stroke: #44506a; stroke-width: 1.8; fill: none; marker-end: url(#arrow); transition: stroke .3s; }
+  .gedge.taken { stroke: var(--node); stroke-width: 2.6; marker-end: url(#arrowHot); }
+  .gedge-label { fill: var(--muted); font-size: 11px; }
+  .packet circle { stroke: #fff; stroke-width: 1.5; }
+  .packet text { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>A2A Corporate Travel Assistant <small>replay of a real recorded run</small></h1>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main>
+  <section class="left">
+    <div class="card scenario">
+      <div class="req" id="request"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="card stage">
+      <svg id="svg" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#44506a"/></marker>
+          <marker id="arrowHot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffb86c"/></marker>
+        </defs>
+        <!-- cloud boundaries -->
+        <rect class="cloud" x="282" y="18" width="708" height="350" rx="14" fill="var(--azure-bg)" stroke="var(--azure)"/>
+        <text class="cloud-label" x="298" y="40" fill="var(--azure)">MICROSOFT AZURE</text>
+        <rect class="cloud" x="640" y="378" width="350" height="136" rx="14" fill="var(--google-bg)" stroke="var(--google)"/>
+        <text class="cloud-label" x="656" y="505" fill="var(--google)">GOOGLE CLOUD</text>
+        <!-- wires -->
+        <line class="wire" id="w-user" x1="190" y1="250" x2="302" y2="250"/>
+        <line class="wire" id="w-policy" x1="590" y1="125" x2="760" y2="125"/>
+        <polyline class="wire" id="w-booking" points="590,240 890,240 890,394"/>
+        <polyline class="wire" id="w-sts" points="590,300 721,300 721,394"/>
+        <!-- employee -->
+        <g class="agent" id="n-user">
+          <rect class="box" x="20" y="190" width="170" height="120" rx="12"/>
+          <text class="t-title" x="105" y="232" text-anchor="middle">Employee</text>
+          <text class="t-sub" x="105" y="254" text-anchor="middle">POST /trip (HTTPS)</text>
+          <text class="t-status" id="s-user" x="105" y="290" text-anchor="middle"></text>
+        </g>
+        <!-- coordinator with LangGraph -->
+        <g class="agent" id="n-coordinator">
+          <rect class="box" x="302" y="58" width="288" height="300" rx="12"/>
+          <text class="t-title" x="320" y="84">Travel Coordinator</text>
+          <text class="t-sub" x="320" y="104">LangGraph</text>
+          <g id="g-graph"></g>
+          <text class="t-status" id="s-coordinator" x="446" y="346" text-anchor="middle"></text>
+        </g>
+        <!-- policy -->
+        <g class="agent" id="n-policy">
+          <rect class="box" x="760" y="58" width="220" height="140" rx="12"/>
+          <text class="t-title" x="870" y="122" text-anchor="middle">Travel Policy Agent</text>
+          <text class="t-sub" x="870" y="144" text-anchor="middle">Microsoft Foundry</text>
+          <text class="t-status" id="s-policy" x="870" y="180" text-anchor="middle"></text>
+        </g>
+        <!-- google sts -->
+        <g class="agent" id="n-sts">
+          <rect class="box" x="656" y="394" width="130" height="78" rx="10"/>
+          <text class="t-title" x="721" y="420" text-anchor="middle" style="font-size:15px">Google STS</text>
+          <text class="t-sub" x="721" y="438" text-anchor="middle">Workload Identity</text>
+          <text class="t-sub" x="721" y="453" text-anchor="middle">Federation</text>
+        </g>
+        <!-- booking -->
+        <g class="agent" id="n-booking">
+          <rect class="box" x="800" y="394" width="180" height="96" rx="12"/>
+          <text class="t-title" x="890" y="436" text-anchor="middle">Booking Agent</text>
+          <text class="t-sub" x="890" y="456" text-anchor="middle">Google ADK · Agent Engine</text>
+          <text class="t-status" id="s-booking" x="890" y="480" text-anchor="middle"></text>
+        </g>
+        <g id="packets"></g>
+      </svg>
+    </div>
+    <div class="card caption"><div class="clock" id="clock">0.0 s</div><div class="text" id="caption">Press <b>Space</b> to play.</div></div>
+    <div class="card controls">
+      <button id="restart" title="Restart (R)">⏮</button>
+      <button id="prev" title="Previous step (←)">◀</button>
+      <button id="play" class="primary" title="Play / pause (Space)">▶ Play</button>
+      <button id="next" title="Next step (→)">▶|</button>
+      <select id="mode" title="Playback speed">
+        <option value="compressed">Presenter pace</option>
+        <option value="real">Real time</option>
+        <option value="real2">Real time ×2</option>
+      </select>
+      <label class="hint" title="Stop playback on GET Agent Card, the Agent Card response, and returned Artifacts"><input type="checkbox" id="pause-cards" checked> Pause on Agent Cards &amp; Artifacts</label>
+      <div class="progress"><div id="bar"></div></div>
+      <span class="hint">Space play · ←/→ step · R restart · 1-3 scenario</span>
+    </div>
+  </section>
+  <aside class="right">
+    <div class="card detail">
+      <h2>Inspector</h2>
+      <div class="head"><div class="title" id="d-title">-</div><div class="sub" id="d-sub"></div></div>
+      <div class="body" id="d-body"></div>
+    </div>
+    <div class="card log">
+      <h2>Recorded trace</h2>
+      <ol id="log"></ol>
+    </div>
+  </aside>
+</main>
+
+<script src="recordings.sample.js"></script>
+<script src="recordings.js"></script><!-- your own recordings, if present, replace the sample -->
+<script>
+const RECORDINGS = window.RECORDINGS || [];
+
+const LANES = {
+  user: { x: 105, y: 250 }, coordinator: { x: 446, y: 210 }, policy: { x: 870, y: 125 },
+  booking: { x: 890, y: 448 }, sts: { x: 721, y: 449 },
+};
+const WIRES = {
+  "user|coordinator": [[190, 250], [302, 250]],
+  "coordinator|policy": [[590, 125], [760, 125]],
+  "coordinator|booking": [[590, 240], [890, 240], [890, 394]],
+  "coordinator|sts": [[590, 300], [721, 300], [721, 394]],
+};
+
+// Point at fraction t (0..1) of the way along a polyline.
+function along(pts, t) {
+  const lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+  let d = t * lens.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < lens.length; i++) {
+    if (d <= lens[i] || i === lens.length - 1) {
+      const f = lens[i] ? Math.min(1, d / lens[i]) : 1;
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+    }
+    d -= lens[i];
+  }
+}
+const KIND_COLOR = { request: "var(--req)", response: "var(--resp)", artifact: "var(--art)", auth: "var(--auth)", error: "var(--err)" };
+const KIND_ICON = { request: "→", response: "←", artifact: "◆", auth: "🔑", error: "✖", node: "●", route: "⑂", state: "≡" };
+const AGENT_NAMES = { user: "Employee", coordinator: "Coordinator", policy: "Policy (Foundry)", booking: "Booking (Agent Engine)", sts: "Google STS" };
+const GRAPH_NODES = ["extract_trip", "check_policy", "find_options", "compose_answer"];
+
+const $ = (id) => document.getElementById(id);
+let rec = null, idx = -1, playing = false, timer = null;
+
+// ---------- LangGraph mini graph ----------
+function drawGraph() {
+  const g = $("g-graph"), x = 330, w = 200, h = 32, ys = [122, 172, 222, 272];
+  let s = "";
+  const edge = (y1, y2, id) => `<path class="gedge" id="${id}" d="M${x + w / 2},${y1 + h} L${x + w / 2},${y2 - 2}"/>`;
+  s += edge(ys[0], ys[1], "e-extract-check");
+  s += edge(ys[1], ys[2], "e-check-find");
+  s += edge(ys[2], ys[3], "e-find-compose");
+  s += `<path class="gedge" id="e-check-compose" d="M${x + w},${ys[1] + h / 2} C${x + w + 42},${ys[1] + h / 2} ${x + w + 42},${ys[3] + h / 2} ${x + w + 2},${ys[3] + h / 2}"/>`;
+  s += `<text class="gedge-label" x="${x + w / 2 + 6}" y="${ys[2] - 4}">approved</text>`;
+  s += `<text class="gedge-label" text-anchor="middle" transform="translate(${x + w + 46},${(ys[1] + ys[3] + h) / 2}) rotate(90)">REJECTED</text>`;
+  GRAPH_NODES.forEach((n, i) => {
+    s += `<g class="gnode" id="gn-${n}"><rect x="${x}" y="${ys[i]}" width="${w}" height="${h}" rx="16"/>` +
+         `<text x="${x + w / 2}" y="${ys[i] + 21}" text-anchor="middle">${n}</text></g>`;
+  });
+  g.innerHTML = s;
+}
+
+// ---------- captions ----------
+function caption(e) {
+  const t = e.title;
+  if (t === "POST /trip") return "The employee sends a <b>free-text trip request</b> to the coordinator on Azure Container Apps.";
+  if (t.startsWith("Node extract_trip")) return "LangGraph node 1: the coordinator's <b>own LLM</b> (Foundry model) turns free text into a typed <b>TripRequest</b>.";
+  if (t === "TripRequest extracted") return "Structured trip data: the <b>graph state</b> every next node works with.";
+  if (t.startsWith("Node check_policy")) return "Node 2: ask the <b>Policy agent</b>. The coordinator only knows its <b>Agent Card URL</b>, not how it is built.";
+  if (t.startsWith("Node find_options")) return "Node 3: ask the <b>Booking agent</b>, which lives in <b>another cloud</b>.";
+  if (t.startsWith("Node compose_answer")) return "Node 4: the coordinator's LLM writes <b>one friendly reply</b> from both agents' answers.";
+  if (t.startsWith("Conditional edge")) return `<b>Routing in plain code, not by an LLM:</b> ${t.replace("Conditional edge: ", "")}.`;
+  if (e.kind === "auth") return "<b>Crossing clouds without keys:</b> the managed identity's Entra ID token is exchanged at <b>Google STS</b> for a short-lived Google token.";
+  if (t === "GET Agent Card" && e.to === "policy") return "<b>A2A discovery:</b> fetch the Agent Card from Foundry with an <b>Entra ID token</b> from the managed identity.";
+  if (t === "GET Agent Card" && e.to === "booking") return "<b>A2A discovery:</b> fetch the authenticated Agent Card from <b>Vertex AI Agent Engine</b>.";
+  if (t.startsWith("Agent Card")) return `The <b>Agent Card</b> lists skills and protocol bindings: ${e.from === "policy" ? "Foundry speaks <b>JSON-RPC</b>" : "Agent Engine speaks <b>HTTP+JSON</b>"}.`;
+  if (t.startsWith("SendMessage")) return `<b>A2A SendMessage</b> to the ${AGENT_NAMES[e.to]}, binding <b>${t.match(/\((.*)\)/)?.[1] || ""}</b>.`;
+  if (t.startsWith("GetTask")) return "The task is still running: the client <b>polls GetTask</b> until it reaches a terminal state.";
+  if (t.startsWith("Task")) return `The remote agent reports its <b>A2A Task</b> state: <b>${t.replace("Task ", "")}</b>.`;
+  if (e.kind === "artifact" && e.from === "policy") return "The <b>Artifact</b> carries the <b>DECISION</b> and constraints, the contract between the two agents.";
+  if (e.kind === "artifact") return "The <b>Artifact</b> carries the itinerary Gemini built with the <b>search_flights</b> / <b>search_hotels</b> tools.";
+  if (t === "Final answer") return "The coordinator sends the employee a single reply.";
+  return t;
+}
+
+// ---------- rendering helpers ----------
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function jsonHtml(obj) {
+  return esc(JSON.stringify(obj, null, 2))
+    .replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="k">$1</span>$2')
+    .replace(/:\s(&quot;.*?&quot;)/g, ': <span class="s">$1</span>')
+    .replace(/:\s(-?\d+(\.\d+)?)/g, ': <span class="n">$1</span>');
+}
+
+function inline(s) {
+  return s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+}
+
+function md(src) {
+  const lines = esc(String(src).replace(/\$?\\rightarrow\$?/g, "→")).split(/\r?\n/);
+  let out = "", list = null, i = 0;
+  const close = () => { if (list) { out += `</${list}>`; list = null; } };
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^\s*\|/.test(l)) {
+      close();
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+      out += "<table>" + rows.filter((r) => !/^\s*\|?[\s:|-]+\|?\s*$/.test(r)).map((r, ri) =>
+        "<tr>" + r.trim().replace(/^\||\|$/g, "").split("|").map((c) => ri ? `<td>${inline(c.trim())}</td>` : `<th>${inline(c.trim())}</th>`).join("") + "</tr>").join("") + "</table>";
+      continue;
+    }
+    let m;
+    if ((m = l.match(/^(#{1,6})\s+(.*)/))) { close(); out += `<h4>${inline(m[2])}</h4>`; }
+    else if (/^\s*-{3,}\s*$/.test(l)) { close(); out += "<hr>"; }
+    else if ((m = l.match(/^(\s*)[*-]\s+(.*)/))) { if (list !== "ul") { close(); out += "<ul>"; list = "ul"; } out += `<li style="margin-left:${m[1].length * 6}px">${inline(m[2])}</li>`; }
+    else if ((m = l.match(/^\s*\d+\.\s+(.*)/))) { if (list !== "ol") { close(); out += "<ol>"; list = "ol"; } out += `<li>${inline(m[1])}</li>`; }
+    else if (!l.trim()) { close(); }
+    else { close(); out += `<p>${inline(l)}</p>`; }
+    i++;
+  }
+  close();
+  return `<div class="md">${out}</div>`;
+}
+
+function fmt(ms) { return (ms / 1000).toFixed(1) + " s"; }
+
+// ---------- packets ----------
+// Packets stay parked on their wire until the next step starts, so a pause always shows the current message.
+let packetTimers = [];
+function later(fn, ms) { packetTimers.push(setTimeout(fn, ms)); }
+function clearPackets() {
+  packetTimers.forEach(clearTimeout); packetTimers = [];
+  $("packets").innerHTML = "";
+  document.querySelectorAll(".wire.hot").forEach((w) => w.classList.remove("hot"));
+}
+
+function sendPacket(from, to, kind, label, duration) {
+  const key = [from, to].sort((a, b) => (a === "coordinator" ? -1 : b === "coordinator" ? 1 : 0)).join("|");
+  let wire = WIRES[key] || WIRES[`${to}|${from}`] || WIRES[`${from}|${to}`];
+  if (!wire) return;
+  if (key === "user|coordinator" || `${from}|${to}` === "user|coordinator" || `${to}|${from}` === "user|coordinator") wire = WIRES["user|coordinator"];
+  const forward = !(from === "coordinator" && to === "user") && !(to === "coordinator" && from !== "user");
+  const pts = forward ? wire : wire.slice().reverse();
+  const color = KIND_COLOR[kind] || "#fff";
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("class", "packet");
+  g.innerHTML = `<circle r="8" fill="${color}"/><text text-anchor="middle" y="-14" fill="${color}">${esc(label)}</text>`;
+  $("packets").appendChild(g);
+  const wireEl = document.getElementById("w-" + (key.includes("policy") ? "policy" : key.includes("booking") ? "booking" : key.includes("sts") ? "sts" : "user"));
+  wireEl.classList.add("hot");
+  const t0 = performance.now();
+  (function frame(now) {
+    const p = Math.min(1, (now - t0) / duration), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    const [x, y] = along(pts, e);
+    g.setAttribute("transform", `translate(${x},${y})`);
+    if (p < 1 && g.isConnected) requestAnimationFrame(frame);
+  })(t0);
+}
+
+// ---------- state ----------
+function resetVisuals() {
+  drawGraph();
+  clearPackets();
+  for (const id of ["user", "coordinator", "policy", "booking", "sts"]) {
+    $("n-" + id).classList.remove("glow", "skipped");
+    const s = $("s-" + id); if (s) { s.textContent = ""; s.style.fill = ""; }
+  }
+}
+
+function setStatus(lane, text, color) {
+  const s = $("s-" + lane); if (!s) return;
+  s.textContent = text; s.style.fill = color || "";
+}
+
+function glow(lane) {
+  if (!lane || !$("n-" + lane)) return;
+  const n = $("n-" + lane); n.classList.add("glow"); setTimeout(() => n.classList.remove("glow"), 900);
+}
+
+function applyState(e) {
+  if (e.kind === "node") {
+    const name = (e.title.match(/Node (\w+)/) || [])[1];
+    GRAPH_NODES.forEach((n) => {
+      const el = $("gn-" + n);
+      if (el.classList.contains("active")) { el.classList.remove("active"); el.classList.add("done"); }
+    });
+    if (name) {
+      $("gn-" + name).classList.add("active");
+      const prev = { check_policy: "e-extract-check", compose_answer: rec.policy_decision === "REJECTED" ? "e-check-compose" : "e-find-compose" }[name];
+      if (prev) $(prev).classList.add("taken");
+    }
+  }
+  if (e.kind === "route") {
+    const toCompose = e.title.includes("compose_answer");
+    $(toCompose ? "e-check-compose" : "e-check-find").classList.add("taken");
+    const decision = (e.title.match(/DECISION=(\w+)/) || [])[1];
+    setStatus("coordinator", `DECISION = ${decision}`, decision === "REJECTED" ? "var(--err)" : decision === "APPROVED" ? "var(--resp)" : "var(--art)");
+    if (toCompose) { $("n-booking").classList.add("skipped"); setStatus("booking", "not called"); }
+  }
+  if (e.kind === "request" && (e.to === "policy" || e.to === "booking")) setStatus(e.to, e.title.startsWith("GET Agent") ? "discovery..." : "working...");
+  if (e.kind === "response" && e.title.startsWith("Agent Card")) setStatus(e.from, "card received");
+  if (e.kind === "response" && e.title.startsWith("Task")) setStatus(e.from, e.title, e.title.includes("COMPLETED") ? "var(--resp)" : null);
+  if (e.kind === "artifact") setStatus(e.from, "artifact returned", "var(--art)");
+  if (e.kind === "error") setStatus(e.from || "coordinator", "FAILED", "var(--err)");
+  if (e.kind === "request" && e.from === "user") setStatus("user", "waiting...");
+  if (e.kind === "response" && e.to === "user") {
+    setStatus("user", "answer received ✓", "var(--resp)");
+    GRAPH_NODES.forEach((n) => { const el = $("gn-" + n); if (el.classList.contains("active")) { el.classList.remove("active"); el.classList.add("done"); } });
+  }
+}
+
+function showDetail(e, i) {
+  $("d-title").innerHTML = `<span class="k-${e.kind}">${KIND_ICON[e.kind] || "•"}</span> ${esc(e.title)}`;
+  const route = e.to ? `${AGENT_NAMES[e.from]} → ${AGENT_NAMES[e.to]}` : AGENT_NAMES[e.from];
+  $("d-sub").textContent = `step ${i + 1}/${rec.trace.length} · t = ${fmt(e.t_ms)} · ${route} · ${e.kind}`;
+  let body = "";
+  if (e.detail == null || e.detail === "") body = '<span style="color:var(--muted)">No payload.</span>';
+  else if (typeof e.detail === "object") body = `<pre class="json">${jsonHtml(e.detail)}</pre>`;
+  else if (e.kind === "artifact" || e.title === "Final answer") body = md(e.detail);
+  else body = `<pre>${esc(e.detail)}</pre>`;
+  $("d-body").innerHTML = body;
+  $("d-body").scrollTop = 0;
+}
+
+function renderLog() {
+  $("log").innerHTML = rec.trace.map((e, i) =>
+    `<li data-i="${i}"><span class="t">${fmt(e.t_ms)}</span><span class="k-${e.kind}">${KIND_ICON[e.kind] || "•"}</span><span>${esc(e.title)}${e.to ? ` <span style="color:var(--muted)">· ${e.from} → ${e.to}</span>` : ""}</span></li>`).join("");
+  $("log").querySelectorAll("li").forEach((li) => li.onclick = () => { pause(); jump(+li.dataset.i); });
+}
+
+function markLog() {
+  $("log").querySelectorAll("li").forEach((li, i) => {
+    li.className = i < idx ? "past" : i === idx ? "current" : "";
+    if (i === idx) li.scrollIntoView({ block: "nearest" });
+  });
+  $("bar").style.width = rec.trace.length ? `${((idx + 1) / rec.trace.length) * 100}%` : "0";
+}
+
+function apply(i, animate, duration) {
+  const e = rec.trace[i];
+  applyState(e);
+  if (animate) {
+    clearPackets();
+    if (e.kind === "auth") { sendPacket("coordinator", "sts", "auth", "Entra ID token", duration / 2); later(() => sendPacket("sts", "coordinator", "auth", "Google token", duration / 2), duration / 2); glow("sts"); }
+    else if (e.to) { sendPacket(e.from, e.to, e.kind, e.title.replace(/ \(.*\)$/, ""), duration); later(() => glow(e.to), duration * .8); }
+    else glow(e.from);
+  }
+}
+
+function jump(i) {
+  resetVisuals();
+  idx = Math.max(-1, Math.min(i, rec.trace.length - 1));
+  for (let k = 0; k <= idx; k++) apply(k, k === idx, 700);
+  refresh();
+}
+
+function refresh() {
+  markLog();
+  if (idx < 0) {
+    $("clock").textContent = "0.0 s";
+    $("caption").innerHTML = "Press <b>Space</b> to play, or <b>→</b> to step.";
+    $("d-title").textContent = "Request";
+    $("d-sub").textContent = `${rec.trace.length} recorded steps · ${fmt(rec.duration_ms)} end to end`;
+    $("d-body").innerHTML = `<pre>${esc(rec.request)}</pre>`;
+    return;
+  }
+  const e = rec.trace[idx];
+  $("clock").textContent = fmt(e.t_ms);
+  $("caption").innerHTML = caption(e);
+  showDetail(e, idx);
+}
+
+// ---------- playback ----------
+function delayFor(i) {
+  const next = rec.trace[i + 1]; if (!next) return 0;
+  const gap = next.t_ms - rec.trace[i].t_ms, mode = $("mode").value;
+  if (mode === "real") return Math.max(gap, 250);
+  if (mode === "real2") return Math.max(gap / 2, 250);
+  return Math.min(Math.max(gap * 0.25, 1500), 3200);
+}
+
+const isKeyStep = (e) => e.title === "GET Agent Card" || e.title.startsWith("Agent Card") || e.kind === "artifact";
+
+function tick() {
+  if (!playing) return;
+  if (idx >= rec.trace.length - 1) { pause(); return; }
+  idx++;
+  const d = delayFor(idx);
+  apply(idx, true, Math.min(900, Math.max(450, (d || 900) * 0.6)));
+  refresh();
+  if ($("pause-cards").checked && isKeyStep(rec.trace[idx])) { pause(); return; }
+  timer = setTimeout(tick, d || 900);
+}
+
+function play() { if (idx >= rec.trace.length - 1) jump(-1); playing = true; $("play").textContent = "⏸ Pause"; tick(); }
+function pause() { playing = false; clearTimeout(timer); $("play").textContent = "▶ Play"; }
+function toggle() { playing ? pause() : play(); }
+function step(d) { pause(); if (d > 0 && idx < rec.trace.length - 1) { idx++; apply(idx, true, 700); refresh(); } else if (d < 0) jump(idx - 1); }
+
+// The token exchange happens inside the HTTP call that the request event announces; show it first.
+function prepare(r) {
+  const t = r.trace.slice();
+  for (let i = 0; i < t.length - 1; i++) if (t[i + 1].kind === "auth" && t[i].kind === "request") {
+    [t[i], t[i + 1]] = [{ ...t[i + 1], t_ms: t[i].t_ms }, { ...t[i], t_ms: t[i + 1].t_ms }];
+  }
+  return { ...r, trace: t };
+}
+
+function load(n) {
+  pause();
+  rec = prepare(RECORDINGS[n]);
+  document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === n));
+  $("request").textContent = `"${rec.request}"`;
+  const when = new Date(rec.recorded_at).toLocaleString();
+  $("meta").innerHTML = `<span class="pill ${rec.policy_decision}">${rec.policy_decision}</span><br>${fmt(rec.duration_ms)} end to end · ${rec.trace.length} steps<br>recorded ${esc(when)}`;
+  renderLog();
+  jump(-1);
+}
+
+function init() {
+  if (!RECORDINGS.length) { document.body.innerHTML = "<p style='padding:40px'>No recordings found. Run <code>python demo/record_demo.py</code> to create <code>demo/recordings.js</code>.</p>"; return; }
+  $("tabs").innerHTML = RECORDINGS.map((r, i) => `<button class="tab" title="${esc(r.description || "")}"><kbd>${i + 1}</kbd>${esc(r.title)}</button>`).join("");
+  document.querySelectorAll(".tab").forEach((t, i) => t.onclick = () => load(i));
+  $("play").onclick = toggle; $("next").onclick = () => step(1); $("prev").onclick = () => step(-1);
+  $("restart").onclick = () => { pause(); jump(-1); };
+  $("pause-cards").onchange = (ev) => ev.target.blur();  // keep Space for play/pause
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
+    if (ev.code === "Space") { ev.preventDefault(); toggle(); }
+    else if (ev.key === "ArrowRight") step(1);
+    else if (ev.key === "ArrowLeft") step(-1);
+    else if (ev.key === "r" || ev.key === "R" || ev.key === "Home") { pause(); jump(-1); }
+    else if (/^[1-9]$/.test(ev.key) && RECORDINGS[+ev.key - 1]) load(+ev.key - 1);
+  });
+  load(0);
+}
+init();
+</script>
+</body>
+</html>

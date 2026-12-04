@@ -265,6 +265,7 @@ agents/
 infra/                     Bicep for the Azure side (azd)
 docs/                      deployment guide, A2A notes
 observability/             OpenTelemetry tracing across all three agents (opt-in)
+demo/                      offline replay of recorded runs, step by step in the browser
 ```
 
 ## 📚 Keep exploring
@@ -272,6 +273,7 @@ observability/             OpenTelemetry tracing across all three agents (opt-in
 * [Deployment and credentials](docs/deployment.md)
 * [How A2A is used here](docs/a2a-protocol.md)
 * [Tracing across all three agents](observability/README.md)
+* [Offline replay of a recorded run](demo/README.md)
 * [The A2A protocol](https://a2a-protocol.org)
 
 The travel policy, flights, and hotels are made up. Nothing gets booked, and

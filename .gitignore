@@ -9,7 +9,8 @@ __pycache__/
 
 # Presenter-only material, kept out of the public repo
 DevFest-Munich-2026-presenter-notes.md
-demo/
+# Real recordings contain your cloud resource IDs; demo/recordings.sample.js is the public sample
+demo/recordings.js
 
 # Editors / OS
 .DS_Store
