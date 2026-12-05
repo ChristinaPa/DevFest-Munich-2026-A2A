@@ -6,8 +6,8 @@ window.RECORDINGS = [
   "request": "Hi, I'm Alex from the Berlin office. Please book me a trip to Munich for the Contoso Partner Summit, where I'm a speaker. I want to fly out on 2026-12-14 and come back on 2026-12-16. My budget is EUR 1,200.",
   "recorded_at": "2026-01-01T00:00:00+00:00",
   "policy_decision": "APPROVED",
-  "final_answer": "Hi Alex,\n\nYour trip to Munich for the Contoso Partner Summit is approved! Here are the details and options respecting our travel policy:\n\n- Flight budget max: EUR 450 round-trip, economy class\n- Hotel max nightly rate: EUR 180\n- Preferred airlines: Lufthansa, Austrian, Swiss (but cheaper alternatives allowed if savings exceed EUR 75 per leg)\n- Total budget: EUR 1,200 (your total is well within this)\n\n### Recommended Option (Best Value & Location)\n- Outbound: Eurowings EW8002, BER 09:30 → MUC 10:35, **EUR 99**\n- Return: Eurowings EW8003, MUC 20:15 → BER 21:20, **EUR 89**\n- Hotel: Hotel Messe Riem, 2 nights at EUR 165/night, total **EUR 330** (0.8 km from venue, 4.2★)\n- **Total cost: EUR 518**\n\n### Alternative Option (Preferred Airline & Budget Hotel)\n- Outbound: Lufthansa LH2009, BER 07:00 → MUC 08:05, **EUR 189**\n- Return: Lufthansa LH2010, MUC 18:30 → BER 19:35, **EUR 179**\n- Hotel: Budget Inn Trudering, 2 nights at EUR 95/night, total **EUR 190** (2.6 km from venue, 3.6★)\n- **Total cost: EUR 558**\n\nPlease let me know which option you prefer, and I'll proceed with booking!\n\nBest,  \n[Your Name]",
-  "duration_ms": 24354,
+  "final_answer": "Hi Alex,\n\nYour trip to Munich for the Contoso Partner Summit is approved! Per our policy, flights should be economy class with a max round-trip cost of €450, and hotels should be no more than €180 per night. Preferred airlines are Lufthansa, Austrian Airlines, or Swiss, but since Eurowings offers significant savings, it’s allowed here.\n\nHere’s the recommended itinerary:\n\n**Best Value Package:**\n- Flights: Eurowings BER 09:30 → MUC 10:35 (€99) and MUC 20:15 → BER 21:20 (€89)\n- Hotel: Hotel Messe Riem, 2 nights at €165/night (€330)\n- **Total cost: €518** (well within your €1,200 budget)\n\nIf you prefer flying with Lufthansa, I can book that option too, but it will cost around €698 total.\n\nLet me know which option you prefer, and I’ll get everything booked!\n\nBest,  \n[Your Name]",
+  "duration_ms": 33981,
   "trace": [
    {
     "t_ms": 0,
@@ -18,7 +18,7 @@ window.RECORDINGS = [
     "detail": "Hi, I'm Alex from the Berlin office. Please book me a trip to Munich for the Contoso Partner Summit, where I'm a speaker. I want to fly out on 2026-12-14 and come back on 2026-12-16. My budget is EUR 1,200."
    },
    {
-    "t_ms": 117,
+    "t_ms": 1,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -26,7 +26,7 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 4061,
+    "t_ms": 1043,
     "from": "coordinator",
     "to": null,
     "kind": "state",
@@ -42,7 +42,7 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 4062,
+    "t_ms": 1044,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -50,38 +50,38 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 4062,
+    "t_ms": 1044,
     "from": "coordinator",
     "to": "policy",
     "kind": "request",
     "title": "GET Agent Card",
     "detail": {
-     "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a/agentCard/v1.0",
+     "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a/agentCard/v1.0",
      "auth": "Entra ID token for https://ai.azure.com/.default (managed identity)"
     }
    },
    {
-    "t_ms": 4288,
+    "t_ms": 1957,
     "from": "policy",
     "to": "coordinator",
     "kind": "response",
-    "title": "Agent Card: travel-policy-agent",
+    "title": "Agent Card: travel-policy-agent-iq",
     "detail": {
-     "name": "travel-policy-agent",
+     "name": "travel-policy-agent-iq",
      "description": "Checks business trip requests against the Contoso corporate travel policy and returns APPROVED, APPROVED_WITH_CONDITIONS or REJECTED with budget constraints.",
      "supportedInterfaces": [
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "JSONRPC",
        "protocolVersion": "1.0"
       },
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "JSONRPC",
        "protocolVersion": "0.3"
       },
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "HTTP+JSON",
        "protocolVersion": "0.3"
       }
@@ -124,34 +124,34 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 4288,
+    "t_ms": 1957,
     "from": "coordinator",
     "to": "policy",
     "kind": "request",
     "title": "SendMessage (JSONRPC)",
-    "detail": "Request date: 2026-11-29\nDays between request and departure: 15\nTrip request: {\"traveler\":\"Alex\",\"origin_city\":\"Berlin\",\"destination_city\":\"Munich\",\"departure_date\":\"2026-12-14\",\"return_date\":\"2026-12-16\",\"purpose\":\"Contoso Partner Summit, speaker\",\"budget_eur\":1200}\nIs this trip allowed and under which constraints?"
+    "detail": "Request date: 2026-12-05\nDays between request and departure: 9\nTrip request: {\"traveler\":\"Alex\",\"origin_city\":\"Berlin\",\"destination_city\":\"Munich\",\"departure_date\":\"2026-12-14\",\"return_date\":\"2026-12-16\",\"purpose\":\"Contoso Partner Summit, speaker\",\"budget_eur\":1200}\nIs this trip allowed and under which constraints?"
    },
    {
-    "t_ms": 9709,
+    "t_ms": 7040,
     "from": "policy",
     "to": "coordinator",
     "kind": "response",
     "title": "Task COMPLETED",
     "detail": {
-     "task_id": "resp_0d87f30a8a61139b006b0c0452937081909aa7f648dce0b9f2",
-     "context_id": "ctxt_a09fe061f8bb48b5888a60a15de1e41f"
+     "task_id": "resp_0fae90f3f0d30456006b13c788ff048190b59f540055b1891e",
+     "context_id": "ctxt_493518512e0d477f93a158627006af32"
     }
    },
    {
-    "t_ms": 9709,
+    "t_ms": 7040,
     "from": "policy",
     "to": "coordinator",
     "kind": "artifact",
     "title": "Artifact",
-    "detail": "DECISION: APPROVED\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 180\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- none\nREASONING:\nThe trip is for a valid business purpose (speaker at a conference) and requested 15 days in advance, which meets the advance booking rule. The flight is a short trip within Europe (Berlin to Munich), so economy class is required with a max fare of EUR 450. The maximum hotel nightly rate for Munich is EUR 180. The total budget EUR 1200 is within the auto-approval limit of EUR 1500. Preferred airlines include Lufthansa, Austrian Airlines, and Swiss unless significantly cheaper alternatives exist."
+    "detail": "DECISION: APPROVED\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 180\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- none\nREASONING:\nThe trip is for a valid purpose as a speaker at a Contoso Partner Summit. The request is made 9 days in advance, which meets the advance booking requirement. Flight must be economy class for this short trip with a maximum round-trip flight cost of EUR 450, and the hotel in Munich has a max nightly rate of EUR 180, with preferred airlines Lufthansa, Austrian Airlines, and Swiss【4:0†source】."
    },
    {
-    "t_ms": 9710,
+    "t_ms": 7041,
     "from": "coordinator",
     "to": null,
     "kind": "route",
@@ -159,7 +159,7 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 9711,
+    "t_ms": 7041,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -167,7 +167,7 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 9711,
+    "t_ms": 7041,
     "from": "coordinator",
     "to": "booking",
     "kind": "request",
@@ -178,7 +178,7 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 9969,
+    "t_ms": 7187,
     "from": "coordinator",
     "to": null,
     "kind": "auth",
@@ -189,14 +189,14 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 10373,
+    "t_ms": 7420,
     "from": "booking",
     "to": "coordinator",
     "kind": "response",
     "title": "Agent Card: Contoso Booking Agent",
     "detail": {
      "name": "Contoso Booking Agent",
-     "description": "Finds flights and hotels for business trips that fit the budget and the travel-policy constraints it is given. Built with Google ADK on Vertex AI Agent Engine.",
+     "description": "Finds flights and hotels for business trips that fit the budget and the travel-policy constraints it is given.",
      "supportedInterfaces": [
       {
        "url": "https://europe-west4-aiplatform.googleapis.com/v1beta1/projects/YOUR_GCP_PROJECT_ID/locations/europe-west4/reasoningEngines/YOUR_AGENT_ENGINE_ID/a2a",
@@ -227,7 +227,7 @@ window.RECORDINGS = [
         "hotels"
        ],
        "examples": [
-        "Find BER-MUC economy flights on 2026-11-27/29 and a hotel under EUR 180 per night."
+        "Find BER-MUC economy flights on 2026-12-14/16 and a hotel under EUR 180 per night."
        ],
        "inputModes": [
         "text/plain"
@@ -240,34 +240,34 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 10373,
+    "t_ms": 7420,
     "from": "coordinator",
     "to": "booking",
     "kind": "request",
     "title": "SendMessage (HTTP+JSON)",
-    "detail": "Trip request: {\"traveler\":\"Alex\",\"origin_city\":\"Berlin\",\"destination_city\":\"Munich\",\"departure_date\":\"2026-12-14\",\"return_date\":\"2026-12-16\",\"purpose\":\"Contoso Partner Summit, speaker\",\"budget_eur\":1200}\n\nTravel policy result:\nDECISION: APPROVED\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 180\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- none\nREASONING:\nThe trip is for a valid business purpose (speaker at a conference) and requested 15 days in advance, which meets the advance booking rule. The flight is a short trip within Europe (Berlin to Munich), so economy class is required with a max fare of EUR 450. The maximum hotel nightly rate for Munich is EUR 180. The total budget EUR 1200 is within the auto-approval limit of EUR 1500. Preferred airlines include Lufthansa, Austrian Airlines, and Swiss unless significantly cheaper alternatives exist.\n\nFind flights and a hotel that respect these constraints."
+    "detail": "Trip request: {\"traveler\":\"Alex\",\"origin_city\":\"Berlin\",\"destination_city\":\"Munich\",\"departure_date\":\"2026-12-14\",\"return_date\":\"2026-12-16\",\"purpose\":\"Contoso Partner Summit, speaker\",\"budget_eur\":1200}\n\nTravel policy result:\nDECISION: APPROVED\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 180\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- none\nREASONING:\nThe trip is for a valid purpose as a speaker at a Contoso Partner Summit. The request is made 9 days in advance, which meets the advance booking requirement. Flight must be economy class for this short trip with a maximum round-trip flight cost of EUR 450, and the hotel in Munich has a max nightly rate of EUR 180, with preferred airlines Lufthansa, Austrian Airlines, and Swiss【4:0†source】.\n\nFind flights and a hotel that respect these constraints."
    },
    {
-    "t_ms": 21280,
+    "t_ms": 31237,
     "from": "booking",
     "to": "coordinator",
     "kind": "response",
     "title": "Task COMPLETED",
     "detail": {
-     "task_id": "3e0cfb0f-42d9-4f6f-af71-2ef0fd4e0a10",
-     "context_id": "2b0c0030-c924-4a67-bf47-357aa01eef9f"
+     "task_id": "1518a0b5-af1f-4e7b-aecb-027acd99d1e1",
+     "context_id": "ddbb510c-f01d-4754-bf29-2c43639f06a2"
     }
    },
    {
-    "t_ms": 21280,
+    "t_ms": 31237,
     "from": "booking",
     "to": "coordinator",
     "kind": "artifact",
     "title": "Artifact",
-    "detail": "Here is the flight and hotel package recommendation for Alex's trip to Munich.\n\nBoth proposed packages respect all travel constraints:\n*   **Max Round-Trip Flight:** EUR 450\n*   **Max Hotel Nightly Rate:** EUR 180\n*   **Preferred Airlines policy:** Preferred airlines (Lufthansa) are bypassed because Eurowings is EUR 90 cheaper on each leg (greater than the EUR 75 threshold).\n\n---\n\n### Recommended Package (Best Value & Proximity)\n\nThis package features the best flight prices and a highly rated hotel very close to the venue.\n\n*   **Outbound Flight:** Eurowings (EW8002) | BER 09:30 $\\rightarrow$ MUC 10:35 | Economy | **EUR 99**\n*   **Return Flight:** Eurowings (EW8003) | MUC 20:15 $\\rightarrow$ BER 21:20 | Economy | **EUR 89**\n*   **Hotel:** Hotel Messe Riem (MUC-ICM) | 2 nights | **EUR 330** (EUR 165/night)\n    *   *Details:* 0.8 km from venue, 4.2★ rating.\n*   **Total Cost:** **EUR 518** (Well within the EUR 1,200 budget)\n\n---\n\n### Alternative Package (Preferred Airlines & Budget Hotel)\n\nThis package utilizes preferred airlines and a budget hotel.\n\n*   **Outbound Flight:** Lufthansa (LH2009) | BER 07:00 $\\rightarrow$ MUC 08:05 | Economy | **EUR 189**\n*   **Return Flight:** Lufthansa (LH2010) | MUC 18:30 $\\rightarrow$ BER 19:35 | Economy | **EUR 179**\n*   **Hotel:** Budget Inn Trudering (MUC-BUD) | 2 nights | **EUR 190** (EUR 95/night)\n    *   *Details:* 2.6 km from venue, 3.6★ rating.\n*   **Total Cost:** **EUR 558** (Well within the EUR 1,200 budget)"
+    "detail": "Here is the travel proposal for your trip to Munich from December 14 to December 16, 2026. \n\nBoth proposed packages comply with your travel policy:\n* **Max flight round-trip:** €450 (Economy)\n* **Max hotel nightly rate:** €180\n\n*Note: Per travel policy, the non-preferred airline (Eurowings) is recommended because it is more than €75 cheaper than the preferred airline (Lufthansa).*\n\n### 🏆 Recommended Package (Best Value)\nThis option utilizes Eurowings flights due to a significant price difference (> €75 savings compared to Lufthansa) and places you at the hotel closest to the venue.\n\n* **Outbound Flight:** Eurowings (EW8002) | Departure: BER 09:30 → Arrival: MUC 10:35 | **€99**\n* **Return Flight:** Eurowings (EW8003) | Departure: MUC 20:15 → Arrival: BER 21:20 | **€89**\n* **Hotel:** Hotel Messe Riem (0.8 km to venue) | Rating: 4.2 | 2 nights at €165/night | **€330**\n* **Total Flight Cost:** €188\n* **Total Package Cost:** **€518**\n* **Budget Check:** **Fits within budget** (Leaves €682 remaining)\n\n---\n\n### ℹ️ Alternative Package (Preferred Airline)\nThis option uses your preferred airline, Lufthansa, and the same hotel near the venue.\n\n* **Outbound Flight:** Lufthansa (LH2009) | Departure: BER 07:00 → Arrival: MUC 08:05 | **€189**\n* **Return Flight:** Lufthansa (LH2010) | Departure: MUC 18:30 → Arrival: BER 19:35 | **€179**\n* **Hotel:** Hotel Messe Riem (0.8 km to venue) | Rating: 4.2 | 2 nights at €165/night | **€330**\n* **Total Flight Cost:** €368\n* **Total Package Cost:** **€698**\n* **Budget Check:** **Fits within budget** (Leaves €502 remaining)"
    },
    {
-    "t_ms": 21281,
+    "t_ms": 31238,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -275,12 +275,12 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 24354,
+    "t_ms": 33981,
     "from": "coordinator",
     "to": "user",
     "kind": "response",
     "title": "Final answer",
-    "detail": "Hi Alex,\n\nYour trip to Munich for the Contoso Partner Summit is approved! Here are the details and options respecting our travel policy:\n\n- Flight budget max: EUR 450 round-trip, economy class\n- Hotel max nightly rate: EUR 180\n- Preferred airlines: Lufthansa, Austrian, Swiss (but cheaper alternatives allowed if savings exceed EUR 75 per leg)\n- Total budget: EUR 1,200 (your total is well within this)\n\n### Recommended Option (Best Value & Location)\n- Outbound: Eurowings EW8002, BER 09:30 → MUC 10:35, **EUR 99**\n- Return: Eurowings EW8003, MUC 20:15 → BER 21:20, **EUR 89**\n- Hotel: Hotel Messe Riem, 2 nights at EUR 165/night, total **EUR 330** (0.8 km from venue, 4.2★)\n- **Total cost: EUR 518**\n\n### Alternative Option (Preferred Airline & Budget Hotel)\n- Outbound: Lufthansa LH2009, BER 07:00 → MUC 08:05, **EUR 189**\n- Return: Lufthansa LH2010, MUC 18:30 → BER 19:35, **EUR 179**\n- Hotel: Budget Inn Trudering, 2 nights at EUR 95/night, total **EUR 190** (2.6 km from venue, 3.6★)\n- **Total cost: EUR 558**\n\nPlease let me know which option you prefer, and I'll proceed with booking!\n\nBest,  \n[Your Name]"
+    "detail": "Hi Alex,\n\nYour trip to Munich for the Contoso Partner Summit is approved! Per our policy, flights should be economy class with a max round-trip cost of €450, and hotels should be no more than €180 per night. Preferred airlines are Lufthansa, Austrian Airlines, or Swiss, but since Eurowings offers significant savings, it’s allowed here.\n\nHere’s the recommended itinerary:\n\n**Best Value Package:**\n- Flights: Eurowings BER 09:30 → MUC 10:35 (€99) and MUC 20:15 → BER 21:20 (€89)\n- Hotel: Hotel Messe Riem, 2 nights at €165/night (€330)\n- **Total cost: €518** (well within your €1,200 budget)\n\nIf you prefer flying with Lufthansa, I can book that option too, but it will cost around €698 total.\n\nLet me know which option you prefer, and I’ll get everything booked!\n\nBest,  \n[Your Name]"
    }
   ]
  },
@@ -290,8 +290,8 @@ window.RECORDINGS = [
   "request": "I'm Lukas from Vienna. I have a customer meeting in Munich and need to fly out on 2026-12-02 and return on 2026-12-03. Budget EUR 800.",
   "recorded_at": "2026-01-01T00:00:00+00:00",
   "policy_decision": "APPROVED_WITH_CONDITIONS",
-  "final_answer": "Hi Lukas,\n\nYour trip request for Vienna to Munich on 2026-12-02 with a return on 2026-12-03 has been **approved with conditions**. Since the booking is less than 7 days before departure, you’ll need manager approval before we proceed.\n\nUnfortunately, there are currently **no return flights available** in the system from Munich to Vienna on your return date. However, we’ve secured the outbound flight and hotel within your budget and policy:\n\n**Outbound Flight (VIE → MUC)**  \n- Austrian Airlines OS111 (economy, preferred airline)  \n- Departs 06:50, arrives 07:55  \n- €175\n\n**Hotel in Munich (1 night)**  \n- Hotel Messe Riem – €165/night (within €180 limit, 4.2★ rating, 0.8 km from venue)  \n- (Alternative option: Budget Inn Trudering for €95 if preferred)\n\n**Total for outbound flight + hotel:** €340\n\nYou have €460 remaining of your €800 budget if you wish to arrange your return flight separately.\n\nPlease confirm once you have your manager’s approval or if you want to explore alternative accommodations or travel options.\n\nSafe travels!  \n[Your Travel Team]",
-  "duration_ms": 30626,
+  "final_answer": "Hi Lukas,\n\nYour trip from Vienna to Munich for the customer meeting on 2026-12-02 is **approved with conditions**. Since this request was made less than 7 days before departure, please get your manager’s approval before booking.\n\nFlights must be economy class with a max round-trip fare of €450, and hotel nightly rates can’t exceed €180. Preferred airlines are Lufthansa, Austrian Airlines, or Swiss.\n\nCurrently, we only have the outbound flight and hotel options available:\n\n**Recommended option:**\n\n- Flight: Austrian Airlines OS111, VIE to MUC, 06:50–07:55, Economy, €175  \n- Hotel: Hotel Messe Riem, 4.2 stars, €165 per night  \n- **Total estimated cost:** €340 (excluding return trip)\n\nThis leaves ample budget for your return leg (which you may arrange separately if needed).\n\nPlease confirm once you have manager approval, and we’ll assist with the booking!\n\nBest,  \n[Your Travel Team]",
+  "duration_ms": 34600,
   "trace": [
    {
     "t_ms": 0,
@@ -302,7 +302,7 @@ window.RECORDINGS = [
     "detail": "I'm Lukas from Vienna. I have a customer meeting in Munich and need to fly out on 2026-12-02 and return on 2026-12-03. Budget EUR 800."
    },
    {
-    "t_ms": 1,
+    "t_ms": 2,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -310,7 +310,7 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 1049,
+    "t_ms": 1105,
     "from": "coordinator",
     "to": null,
     "kind": "state",
@@ -326,7 +326,7 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 1050,
+    "t_ms": 1106,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -334,38 +334,38 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 1050,
+    "t_ms": 1106,
     "from": "coordinator",
     "to": "policy",
     "kind": "request",
     "title": "GET Agent Card",
     "detail": {
-     "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a/agentCard/v1.0",
+     "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a/agentCard/v1.0",
      "auth": "Entra ID token for https://ai.azure.com/.default (managed identity)"
     }
    },
    {
-    "t_ms": 1137,
+    "t_ms": 1197,
     "from": "policy",
     "to": "coordinator",
     "kind": "response",
-    "title": "Agent Card: travel-policy-agent",
+    "title": "Agent Card: travel-policy-agent-iq",
     "detail": {
-     "name": "travel-policy-agent",
+     "name": "travel-policy-agent-iq",
      "description": "Checks business trip requests against the Contoso corporate travel policy and returns APPROVED, APPROVED_WITH_CONDITIONS or REJECTED with budget constraints.",
      "supportedInterfaces": [
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "JSONRPC",
        "protocolVersion": "1.0"
       },
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "JSONRPC",
        "protocolVersion": "0.3"
       },
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "HTTP+JSON",
        "protocolVersion": "0.3"
       }
@@ -408,34 +408,34 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 1137,
+    "t_ms": 1197,
     "from": "coordinator",
     "to": "policy",
     "kind": "request",
     "title": "SendMessage (JSONRPC)",
-    "detail": "Request date: 2026-11-29\nDays between request and departure: 3\nTrip request: {\"traveler\":\"Lukas\",\"origin_city\":\"Vienna\",\"destination_city\":\"Munich\",\"departure_date\":\"2026-12-02\",\"return_date\":\"2026-12-03\",\"purpose\":\"customer meeting\",\"budget_eur\":800}\nIs this trip allowed and under which constraints?"
+    "detail": "Request date: 2026-12-05\nDays between request and departure: -3\nTrip request: {\"traveler\":\"Lukas\",\"origin_city\":\"Vienna\",\"destination_city\":\"Munich\",\"departure_date\":\"2026-12-02\",\"return_date\":\"2026-12-03\",\"purpose\":\"customer meeting\",\"budget_eur\":800}\nIs this trip allowed and under which constraints?"
    },
    {
-    "t_ms": 7699,
+    "t_ms": 5806,
     "from": "policy",
     "to": "coordinator",
     "kind": "response",
     "title": "Task COMPLETED",
     "detail": {
-     "task_id": "resp_01809d280c4bad8f006b0c04687ddc8190b1db663efaad0f9f",
-     "context_id": "ctxt_1477326ba1644f1bbe7fd3f66cbdf141"
+     "task_id": "resp_066acde516c4adf3006b13b9fdfa988190a634993355d3ca4d",
+     "context_id": "ctxt_718f81af43924d49b0e3fa27f5a8fd5b"
     }
    },
    {
-    "t_ms": 7699,
+    "t_ms": 5806,
     "from": "policy",
     "to": "coordinator",
     "kind": "artifact",
     "title": "Artifact",
-    "detail": "DECISION: APPROVED_WITH_CONDITIONS\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 180\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- manager approval due to short notice booking (less than 7 days before departure)\nREASONING:\nThe trip is for an approved business purpose (customer meeting) and the budget is below the total auto-approval limit. The flight is short-haul (Vienna to Munich), so economy class is required with a maximum round trip flight fare of EUR 450. The hotel max nightly rate in Munich is EUR 180. However, since the trip is requested only 3 days before departure, manager approval is required according to the advance booking rule—therefore it is approved with this condition."
+    "detail": "DECISION: APPROVED_WITH_CONDITIONS\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 180\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- traveler must obtain manager approval due to trip request being made fewer than 7 days before departure\nREASONING:\nThe trip purpose of \"customer meeting\" is an approved business purpose. However, the trip request was made only 3 days before departure, which requires manager approval and thus conditional approval. Flight class must be economy for flights under 6 hours, with a max fare of EUR 450 round trip. The maximum hotel nightly rate for Munich is EUR 180. Preferred airlines are Lufthansa, Austrian Airlines, and Swiss【4:0†source】【4:1†source】."
    },
    {
-    "t_ms": 7700,
+    "t_ms": 5807,
     "from": "coordinator",
     "to": null,
     "kind": "route",
@@ -443,7 +443,7 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 7701,
+    "t_ms": 5808,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -451,7 +451,7 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 7701,
+    "t_ms": 5808,
     "from": "coordinator",
     "to": "booking",
     "kind": "request",
@@ -462,14 +462,14 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 7899,
+    "t_ms": 6121,
     "from": "booking",
     "to": "coordinator",
     "kind": "response",
     "title": "Agent Card: Contoso Booking Agent",
     "detail": {
      "name": "Contoso Booking Agent",
-     "description": "Finds flights and hotels for business trips that fit the budget and the travel-policy constraints it is given. Built with Google ADK on Vertex AI Agent Engine.",
+     "description": "Finds flights and hotels for business trips that fit the budget and the travel-policy constraints it is given.",
      "supportedInterfaces": [
       {
        "url": "https://europe-west4-aiplatform.googleapis.com/v1beta1/projects/YOUR_GCP_PROJECT_ID/locations/europe-west4/reasoningEngines/YOUR_AGENT_ENGINE_ID/a2a",
@@ -500,7 +500,7 @@ window.RECORDINGS = [
         "hotels"
        ],
        "examples": [
-        "Find BER-MUC economy flights on 2026-11-27/29 and a hotel under EUR 180 per night."
+        "Find BER-MUC economy flights on 2026-12-14/16 and a hotel under EUR 180 per night."
        ],
        "inputModes": [
         "text/plain"
@@ -513,34 +513,34 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 7899,
+    "t_ms": 6121,
     "from": "coordinator",
     "to": "booking",
     "kind": "request",
     "title": "SendMessage (HTTP+JSON)",
-    "detail": "Trip request: {\"traveler\":\"Lukas\",\"origin_city\":\"Vienna\",\"destination_city\":\"Munich\",\"departure_date\":\"2026-12-02\",\"return_date\":\"2026-12-03\",\"purpose\":\"customer meeting\",\"budget_eur\":800}\n\nTravel policy result:\nDECISION: APPROVED_WITH_CONDITIONS\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 180\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- manager approval due to short notice booking (less than 7 days before departure)\nREASONING:\nThe trip is for an approved business purpose (customer meeting) and the budget is below the total auto-approval limit. The flight is short-haul (Vienna to Munich), so economy class is required with a maximum round trip flight fare of EUR 450. The hotel max nightly rate in Munich is EUR 180. However, since the trip is requested only 3 days before departure, manager approval is required according to the advance booking rule—therefore it is approved with this condition.\n\nFind flights and a hotel that respect these constraints."
+    "detail": "Trip request: {\"traveler\":\"Lukas\",\"origin_city\":\"Vienna\",\"destination_city\":\"Munich\",\"departure_date\":\"2026-12-02\",\"return_date\":\"2026-12-03\",\"purpose\":\"customer meeting\",\"budget_eur\":800}\n\nTravel policy result:\nDECISION: APPROVED_WITH_CONDITIONS\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 180\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- traveler must obtain manager approval due to trip request being made fewer than 7 days before departure\nREASONING:\nThe trip purpose of \"customer meeting\" is an approved business purpose. However, the trip request was made only 3 days before departure, which requires manager approval and thus conditional approval. Flight class must be economy for flights under 6 hours, with a max fare of EUR 450 round trip. The maximum hotel nightly rate for Munich is EUR 180. Preferred airlines are Lufthansa, Austrian Airlines, and Swiss【4:0†source】【4:1†source】.\n\nFind flights and a hotel that respect these constraints."
    },
    {
-    "t_ms": 27677,
+    "t_ms": 31626,
     "from": "booking",
     "to": "coordinator",
     "kind": "response",
     "title": "Task COMPLETED",
     "detail": {
-     "task_id": "5db0c392-ed80-42ac-bd74-e66fc957827a",
-     "context_id": "11632bd6-a96b-469d-ae51-9c0ac3d6934b"
+     "task_id": "a3136a77-39f7-4fac-a218-4ec12db5ec54",
+     "context_id": "1599e7c1-46c6-4f42-9d88-899d76cc1d84"
     }
    },
    {
-    "t_ms": 27677,
+    "t_ms": 31626,
     "from": "booking",
     "to": "coordinator",
     "kind": "artifact",
     "title": "Artifact",
-    "detail": "Unfortunately, **no return flights** from Munich (MUC) to Vienna (VIE) are currently available in the system. As a result, a complete round-trip package cannot be booked at this time. \n\nHowever, we have found the outbound flight and hotel options that respect your constraints:\n\n### 🛫 Outbound Flight (VIE ➔ MUC)\n* **Austrian Airlines (OS111)** - *Preferred Airline*\n  * **Departure:** 06:50 (VIE) | **Arrival:** 07:55 (MUC)\n  * **Class:** Economy\n  * **Price:** €175.00\n\n### 🏨 Hotel Options in Munich (1 Night)\n1. **Hotel Messe Riem** (Recommended)\n   * **Nightly Rate / Total:** €165.00 (within the €180 limit)\n   * **Distance to Venue:** 0.8 km\n   * **Rating:** 4.2 ★\n2. **Budget Inn Trudering** (Alternative)\n   * **Nightly Rate / Total:** €95.00\n   * **Distance to Venue:** 2.6 km\n   * **Rating:** 3.6 ★\n\n---\n\n### Budget & Travel Policy Summary\n* **Traveler Budget:** €800.00\n* **Current Subtotal (Outbound Flight + Hotel Messe Riem):** €340.00 (Leaves €460.00 remaining for any return travel you arrange externally).\n* **Policy Notes:** \n  * The outbound flight is operated by a preferred airline (Austrian Airlines).\n  * Flight and hotel nightly rates comply with the specified limits.\n  * **Condition:** This booking requires **manager approval** due to the short notice (less than 7 days before departure)."
+    "detail": "Based on your trip request and travel policy constraints, here are the details for your trip from **Vienna (VIE)** to **Munich (MUC)**. \n\nPlease note that **no return flights from Munich (MUC) to Vienna (VIE)** were found in the booking system. The packages below are proposed with the outbound flight and hotel stay only.\n\n### Policy Compliance Summary\n*   **Cabin Class**: Economy (Compliant)\n*   **Max Flight Round Trip**: €450 (Outbound is €175; fits within limit)\n*   **Max Hotel Nightly Rate**: €180 (Compliant)\n*   **Preferred Airlines**: Austrian Airlines (Used)\n*   **Condition**: Manager approval is required as the booking is made fewer than 7 days prior to departure.\n\n---\n\n### Recommended Package (Outbound Flight + Preferred Hotel)\n\n**Outbound Flight**\n*   **Airline**: Austrian Airlines (OS111) — *Preferred Airline*\n*   **Route**: VIE to MUC\n*   **Departure**: 06:50 | **Arrival**: 07:55\n*   **Cabin Class**: Economy\n*   **Price**: €175\n\n**Hotel**\n*   **Name**: Hotel Messe Riem\n*   **Rating**: 4.2 stars\n*   **Distance to Venue**: 0.8 km\n*   **Nightly Rate**: €165 (1 night)\n*   **Total Hotel Cost**: €165\n\n**Total Estimated Cost**: **€340** (excluding return flight)\n*   **Budget Status**: Well within the €800 total budget. Leaving €460 remaining for alternative return transportation.\n\n---\n\n### Alternative Package (Outbound Flight + Budget Hotel)\n\n**Outbound Flight**\n*   **Airline**: Austrian Airlines (OS111) — *Preferred Airline*\n*   **Route**: VIE to MUC\n*   **Price**: €175\n\n**Hotel**\n*   **Name**: Budget Inn Trudering\n*   **Rating**: 3.6 stars\n*   **Distance to Venue**: 2.6 km\n*   **Nightly Rate**: €95 (1 night)\n*   **Total Hotel Cost**: €95\n\n**Total Estimated Cost**: **€270** (excluding return flight)\n*   **Budget Status**: Well within the €800 total budget.\n\n*Please secure manager approval before booking due to the short-notice departure constraint.*"
    },
    {
-    "t_ms": 27678,
+    "t_ms": 31627,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -548,12 +548,12 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 30626,
+    "t_ms": 34600,
     "from": "coordinator",
     "to": "user",
     "kind": "response",
     "title": "Final answer",
-    "detail": "Hi Lukas,\n\nYour trip request for Vienna to Munich on 2026-12-02 with a return on 2026-12-03 has been **approved with conditions**. Since the booking is less than 7 days before departure, you’ll need manager approval before we proceed.\n\nUnfortunately, there are currently **no return flights available** in the system from Munich to Vienna on your return date. However, we’ve secured the outbound flight and hotel within your budget and policy:\n\n**Outbound Flight (VIE → MUC)**  \n- Austrian Airlines OS111 (economy, preferred airline)  \n- Departs 06:50, arrives 07:55  \n- €175\n\n**Hotel in Munich (1 night)**  \n- Hotel Messe Riem – €165/night (within €180 limit, 4.2★ rating, 0.8 km from venue)  \n- (Alternative option: Budget Inn Trudering for €95 if preferred)\n\n**Total for outbound flight + hotel:** €340\n\nYou have €460 remaining of your €800 budget if you wish to arrange your return flight separately.\n\nPlease confirm once you have your manager’s approval or if you want to explore alternative accommodations or travel options.\n\nSafe travels!  \n[Your Travel Team]"
+    "detail": "Hi Lukas,\n\nYour trip from Vienna to Munich for the customer meeting on 2026-12-02 is **approved with conditions**. Since this request was made less than 7 days before departure, please get your manager’s approval before booking.\n\nFlights must be economy class with a max round-trip fare of €450, and hotel nightly rates can’t exceed €180. Preferred airlines are Lufthansa, Austrian Airlines, or Swiss.\n\nCurrently, we only have the outbound flight and hotel options available:\n\n**Recommended option:**\n\n- Flight: Austrian Airlines OS111, VIE to MUC, 06:50–07:55, Economy, €175  \n- Hotel: Hotel Messe Riem, 4.2 stars, €165 per night  \n- **Total estimated cost:** €340 (excluding return trip)\n\nThis leaves ample budget for your return leg (which you may arrange separately if needed).\n\nPlease confirm once you have manager approval, and we’ll assist with the booking!\n\nBest,  \n[Your Travel Team]"
    }
   ]
  },
@@ -563,8 +563,8 @@ window.RECORDINGS = [
   "request": "Hey, it's Max from Berlin. Book me business class to London on 2026-12-12, back 2026-12-14, for my friend's bachelor party. Budget EUR 2,500.",
   "recorded_at": "2026-01-01T00:00:00+00:00",
   "policy_decision": "REJECTED",
-  "final_answer": "Hi Max,\n\nThanks for reaching out! Unfortunately, trips for personal events like your friend's bachelor party aren’t covered under our corporate travel policy, which only approves business-related travel such as meetings, conferences, and trainings. Additionally, flights must be booked in economy class with a round-trip budget not exceeding EUR 450.\n\nIf you still need to travel, you’ll need to book and fund this trip personally. Let me know if you have any upcoming business travel plans—I’d be happy to assist with those!\n\nBest regards,  \n[Your Name]",
-  "duration_ms": 6766,
+  "final_answer": "Hi Max,\n\nThanks for your request. Unfortunately, travel for personal events like a friend’s bachelor party isn’t covered under our business travel policy, so I won’t be able to book this trip.\n\nIf you have any upcoming work-related travel that fits our policy—such as customer meetings or conferences—just let me know, and I’d be happy to help with that!\n\nBest,  \n[Your Name]",
+  "duration_ms": 6794,
   "trace": [
    {
     "t_ms": 0,
@@ -575,7 +575,7 @@ window.RECORDINGS = [
     "detail": "Hey, it's Max from Berlin. Book me business class to London on 2026-12-12, back 2026-12-14, for my friend's bachelor party. Budget EUR 2,500."
    },
    {
-    "t_ms": 1,
+    "t_ms": 2,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -583,7 +583,7 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 748,
+    "t_ms": 971,
     "from": "coordinator",
     "to": null,
     "kind": "state",
@@ -599,7 +599,7 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 749,
+    "t_ms": 972,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -607,38 +607,38 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 749,
+    "t_ms": 972,
     "from": "coordinator",
     "to": "policy",
     "kind": "request",
     "title": "GET Agent Card",
     "detail": {
-     "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a/agentCard/v1.0",
+     "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a/agentCard/v1.0",
      "auth": "Entra ID token for https://ai.azure.com/.default (managed identity)"
     }
    },
    {
-    "t_ms": 821,
+    "t_ms": 1298,
     "from": "policy",
     "to": "coordinator",
     "kind": "response",
-    "title": "Agent Card: travel-policy-agent",
+    "title": "Agent Card: travel-policy-agent-iq",
     "detail": {
-     "name": "travel-policy-agent",
+     "name": "travel-policy-agent-iq",
      "description": "Checks business trip requests against the Contoso corporate travel policy and returns APPROVED, APPROVED_WITH_CONDITIONS or REJECTED with budget constraints.",
      "supportedInterfaces": [
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "JSONRPC",
        "protocolVersion": "1.0"
       },
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "JSONRPC",
        "protocolVersion": "0.3"
       },
       {
-       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent/endpoint/protocols/a2a",
+       "url": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/api/projects/YOUR-FOUNDRY-PROJECT/agents/travel-policy-agent-iq/endpoint/protocols/a2a",
        "protocolBinding": "HTTP+JSON",
        "protocolVersion": "0.3"
       }
@@ -681,34 +681,34 @@ window.RECORDINGS = [
     }
    },
    {
-    "t_ms": 821,
+    "t_ms": 1298,
     "from": "coordinator",
     "to": "policy",
     "kind": "request",
     "title": "SendMessage (JSONRPC)",
-    "detail": "Request date: 2026-11-29\nDays between request and departure: 13\nTrip request: {\"traveler\":\"Max\",\"origin_city\":\"Berlin\",\"destination_city\":\"London\",\"departure_date\":\"2026-12-12\",\"return_date\":\"2026-12-14\",\"purpose\":\"friend's bachelor party\",\"budget_eur\":2500}\nIs this trip allowed and under which constraints?"
+    "detail": "Request date: 2026-12-05\nDays between request and departure: 7\nTrip request: {\"traveler\":\"Max\",\"origin_city\":\"Berlin\",\"destination_city\":\"London\",\"departure_date\":\"2026-12-12\",\"return_date\":\"2026-12-14\",\"purpose\":\"friend's bachelor party\",\"budget_eur\":2500}\nIs this trip allowed and under which constraints?"
    },
    {
-    "t_ms": 5314,
+    "t_ms": 5305,
     "from": "policy",
     "to": "coordinator",
     "kind": "response",
     "title": "Task COMPLETED",
     "detail": {
-     "task_id": "resp_01133fe893c754f0006b0c04875bcc819094cd44cadee9c9f1",
-     "context_id": "ctxt_5670b11ff13f4693a318abbf6b98611d"
+     "task_id": "resp_01dce7074ec6bbf4006b13ba2158c48190ae639c3eab0b9028",
+     "context_id": "ctxt_22beac406d2d49acbe7d3dfb05a3ff6f"
     }
    },
    {
-    "t_ms": 5314,
+    "t_ms": 5305,
     "from": "policy",
     "to": "coordinator",
     "kind": "artifact",
     "title": "Artifact",
-    "detail": "DECISION: REJECTED  \nCONSTRAINTS:  \n- max_flight_round_trip_eur: 450  \n- flight_cabin_class: economy  \n- max_hotel_nightly_rate_eur: 150 (London listed in GBP, but other city rule applies if not London)  \n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss  \nCONDITIONS:  \n- none  \nREASONING:  \nThe trip purpose \"friend's bachelor party\" is not an approved business purpose (approved are customer meetings, conferences, internal team offsites, and mandatory training). Personal trips are not covered by the policy and must be self-funded, which here is not stated. Flight cabin class must be economy for a short trip (under 6 hours) and cost must not exceed EUR 450 round trip. Hotel maximum nightly rate for London is GBP 200, which roughly corresponds to approx EUR 220 (but policy states specific city limits), but since the trip is not business justified, this is irrelevant. Therefore, the trip is rejected based on non-business purpose alone."
+    "detail": "DECISION: REJECTED\nCONSTRAINTS:\n- max_flight_round_trip_eur: 450\n- flight_cabin_class: economy\n- max_hotel_nightly_rate_eur: 200 GBP equivalent (approx. EUR 240)\n- preferred_airlines: Lufthansa, Austrian Airlines, Swiss\nCONDITIONS:\n- none\nREASONING:\nThe trip purpose \"friend's bachelor party\" is not an approved business purpose under the Contoso travel policy, which only permits customer meetings, conferences (as speaker or attendee), internal team offsites, and mandatory training. Therefore, the trip is rejected regardless of compliance with booking advance or cost limits【4:0†source】."
    },
    {
-    "t_ms": 5315,
+    "t_ms": 5306,
     "from": "coordinator",
     "to": null,
     "kind": "route",
@@ -716,7 +716,7 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 5316,
+    "t_ms": 5307,
     "from": "coordinator",
     "to": null,
     "kind": "node",
@@ -724,12 +724,12 @@ window.RECORDINGS = [
     "detail": null
    },
    {
-    "t_ms": 6766,
+    "t_ms": 6794,
     "from": "coordinator",
     "to": "user",
     "kind": "response",
     "title": "Final answer",
-    "detail": "Hi Max,\n\nThanks for reaching out! Unfortunately, trips for personal events like your friend's bachelor party aren’t covered under our corporate travel policy, which only approves business-related travel such as meetings, conferences, and trainings. Additionally, flights must be booked in economy class with a round-trip budget not exceeding EUR 450.\n\nIf you still need to travel, you’ll need to book and fund this trip personally. Let me know if you have any upcoming business travel plans—I’d be happy to assist with those!\n\nBest regards,  \n[Your Name]"
+    "detail": "Hi Max,\n\nThanks for your request. Unfortunately, travel for personal events like a friend’s bachelor party isn’t covered under our business travel policy, so I won’t be able to book this trip.\n\nIf you have any upcoming work-related travel that fits our policy—such as customer meetings or conferences—just let me know, and I’d be happy to help with that!\n\nBest,  \n[Your Name]"
    }
   ]
  }
