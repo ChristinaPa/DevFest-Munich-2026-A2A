@@ -37,7 +37,8 @@ using the [Agent2Agent (A2A) protocol](https://a2a-protocol.org).
 > shows how agents built with different frameworks, on different clouds, can
 > work together over A2A. The travel policy, flights, and hotels are made up,
 > and nothing gets booked. If you build on it, add your own error handling,
-> security review, monitoring, and testing first.
+> security review, monitoring, and testing first. Ideas for that are in
+> [docs/enterprise-ideas.md](docs/enterprise-ideas.md).
 
 ## 🎭 Meet the cast
 
@@ -278,6 +279,7 @@ demo/                      offline replay of recorded runs, step by step in the 
 * [How A2A is used here](docs/a2a-protocol.md)
 * [Tracing across all three agents](observability/README.md)
 * [Offline replay of a recorded run](demo/README.md)
+* [Ideas to make it enterprise-ready](docs/enterprise-ideas.md)
 * [The A2A protocol](https://a2a-protocol.org)
 
 The travel policy, flights, and hotels are made up. Nothing gets booked, and
