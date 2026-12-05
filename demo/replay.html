@@ -8,7 +8,7 @@
   :root {
     --bg: #0f1420; --panel: #171e2e; --panel2: #1e2739; --line: #2c3850; --text: #e8edf7; --muted: #93a0b8;
     --azure: #2f8fff; --azure-bg: rgba(47, 143, 255, .07); --google: #34a853; --google-bg: rgba(52, 168, 83, .07);
-    --req: #4cc2ff; --resp: #8be28b; --art: #ffcf5a; --auth: #c792ea; --err: #ff6b6b; --node: #ffb86c;
+    --req: #4cc2ff; --resp: #8be28b; --art: #ffcf5a; --auth: #c792ea; --err: #ff6b6b; --task: #f78fb3; --node: #ffb86c;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
@@ -67,7 +67,7 @@
   .log li.past { opacity: .8; } .log li.current { opacity: 1; background: var(--panel2); outline: 1px solid var(--azure); }
   .log li .t { color: var(--muted); font-family: Consolas, monospace; text-align: right; }
   .k-request { color: var(--req); } .k-response { color: var(--resp); } .k-artifact { color: var(--art); }
-  .k-auth { color: var(--auth); } .k-error { color: var(--err); } .k-node, .k-route, .k-state { color: var(--node); }
+  .k-task { color: var(--task); } .k-auth { color: var(--auth); } .k-error { color: var(--err); } .k-node, .k-route, .k-state { color: var(--node); }
   /* SVG */
   .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; transition: stroke .3s, opacity .4s; }
   .agent.glow .box { stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 0 10px rgba(255,255,255,.35)); }
@@ -168,7 +168,7 @@
         <option value="real">Real time</option>
         <option value="real2">Real time ×2</option>
       </select>
-      <label class="hint" title="Stop playback on GET Agent Card, the Agent Card response, and returned Artifacts"><input type="checkbox" id="pause-cards" checked> Pause on Agent Cards &amp; Artifacts</label>
+      <label class="hint" title="Stop playback on GET Agent Card, the Agent Card response, Task creation, and returned Artifacts"><input type="checkbox" id="pause-cards" checked> Pause on Cards, Tasks &amp; Artifacts</label>
       <div class="progress"><div id="bar"></div></div>
       <span class="hint">Space play · ←/→ step · R restart · 1-3 scenario</span>
     </div>
@@ -215,7 +215,7 @@ function along(pts, t) {
   }
 }
 const KIND_COLOR = { request: "var(--req)", response: "var(--resp)", artifact: "var(--art)", auth: "var(--auth)", error: "var(--err)" };
-const KIND_ICON = { request: "→", response: "←", artifact: "◆", auth: "🔑", error: "✖", node: "●", route: "⑂", state: "≡" };
+const KIND_ICON = { task: "◷", request: "→", response: "←", artifact: "◆", auth: "🔑", error: "✖", node: "●", route: "⑂", state: "≡" };
 const AGENT_NAMES = { user: "Employee", coordinator: "Coordinator", policy: "Policy (Foundry)", booking: "Booking (Agent Engine)", sts: "Google STS" };
 const GRAPH_NODES = ["extract_trip", "check_policy", "find_options", "compose_answer"];
 
@@ -256,6 +256,7 @@ function caption(e) {
   if (t.startsWith("Agent Card")) return `The <b>Agent Card</b> lists skills and protocol bindings: ${e.from === "policy" ? "Foundry speaks <b>JSON-RPC</b>" : "Agent Engine speaks <b>HTTP+JSON</b>"}.`;
   if (t.startsWith("SendMessage")) return `<b>A2A SendMessage</b> to the ${AGENT_NAMES[e.to]}, binding <b>${t.match(/\((.*)\)/)?.[1] || ""}</b>.`;
   if (t.startsWith("GetTask")) return "The task is still running: the client <b>polls GetTask</b> until it reaches a terminal state.";
+  if (e.kind === "task") return `The ${AGENT_NAMES[e.from]} creates an <b>A2A Task</b> with its own <b>task ID</b> and starts working. The coordinator gets it back once it is done.`;
   if (t.startsWith("Task")) return `The remote agent reports its <b>A2A Task</b> state: <b>${t.replace("Task ", "")}</b>.`;
   if (e.kind === "artifact" && e.from === "policy") return "The <b>Artifact</b> carries the <b>DECISION</b> and constraints, the contract between the two agents.";
   if (e.kind === "artifact") return "The <b>Artifact</b> carries the itinerary Gemini built with the <b>search_flights</b> / <b>search_hotels</b> tools.";
@@ -381,6 +382,7 @@ function applyState(e) {
   }
   if (e.kind === "request" && (e.to === "policy" || e.to === "booking")) setStatus(e.to, e.title.startsWith("GET Agent") ? "discovery..." : "working...");
   if (e.kind === "response" && e.title.startsWith("Agent Card")) setStatus(e.from, "card received");
+  if (e.kind === "task") setStatus(e.from, "task working...", "var(--task)");
   if (e.kind === "response" && e.title.startsWith("Task")) setStatus(e.from, e.title, e.title.includes("COMPLETED") ? "var(--resp)" : null);
   if (e.kind === "artifact") setStatus(e.from, "artifact returned", "var(--art)");
   if (e.kind === "error") setStatus(e.from || "coordinator", "FAILED", "var(--err)");
@@ -461,7 +463,7 @@ function delayFor(i) {
   return Math.min(Math.max(gap * 0.25, 1500), 3200);
 }
 
-const isKeyStep = (e) => e.title === "GET Agent Card" || e.title.startsWith("Agent Card") || e.kind === "artifact";
+const isKeyStep = (e) => e.title === "GET Agent Card" || e.title.startsWith("Agent Card") || e.kind === "task" || e.kind === "artifact";
 
 function tick() {
   if (!playing) return;
@@ -484,6 +486,19 @@ function prepare(r) {
   const t = r.trace.slice();
   for (let i = 0; i < t.length - 1; i++) if (t[i + 1].kind === "auth" && t[i].kind === "request") {
     [t[i], t[i + 1]] = [{ ...t[i + 1], t_ms: t[i].t_ms }, { ...t[i], t_ms: t[i + 1].t_ms }];
+  }
+  // Both agents answer SendMessage only once the task has finished, so the coordinator never sees the
+  // task being created. Show that moment on the remote agent, using the task ID from the final Task.
+  for (let i = t.length - 1; i >= 0; i--) {
+    if (t[i].kind !== "request" || !t[i].title.startsWith("SendMessage")) continue;
+    const peer = t[i].to;
+    const done = t.slice(i + 1).find((e) => e.kind === "response" && e.from === peer && e.title.startsWith("Task"));
+    if (!done) continue;
+    t.splice(i + 1, 0, {
+      t_ms: t[i].t_ms + 50, from: peer, to: null, kind: "task", title: "Task created: SUBMITTED → WORKING",
+      detail: { ...done.detail, status: { state: "TASK_STATE_SUBMITTED → TASK_STATE_WORKING" },
+                note: "Shown for clarity: the agent creates this Task when the message arrives, but returns it only when it is COMPLETED." },
+    });
   }
   return { ...r, trace: t };
 }
