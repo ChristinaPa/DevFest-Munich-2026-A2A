@@ -214,7 +214,7 @@ function along(pts, t) {
     d -= lens[i];
   }
 }
-const KIND_COLOR = { request: "var(--req)", response: "var(--resp)", artifact: "var(--art)", auth: "var(--auth)", error: "var(--err)" };
+const KIND_COLOR = { task: "var(--task)", request: "var(--req)", response: "var(--resp)", artifact: "var(--art)", auth: "var(--auth)", error: "var(--err)" };
 const KIND_ICON = { task: "◷", request: "→", response: "←", artifact: "◆", auth: "🔑", error: "✖", node: "●", route: "⑂", state: "≡" };
 const AGENT_NAMES = { user: "Employee", coordinator: "Coordinator", policy: "Policy (Foundry)", booking: "Booking (Agent Engine)", sts: "Google STS" };
 const GRAPH_NODES = ["extract_trip", "check_policy", "find_options", "compose_answer"];
@@ -317,7 +317,7 @@ function clearPackets() {
   document.querySelectorAll(".wire.hot").forEach((w) => w.classList.remove("hot"));
 }
 
-function sendPacket(from, to, kind, label, duration) {
+function sendPacket(from, to, kind, label, duration, end = 1) {
   const key = [from, to].sort((a, b) => (a === "coordinator" ? -1 : b === "coordinator" ? 1 : 0)).join("|");
   let wire = WIRES[key] || WIRES[`${to}|${from}`] || WIRES[`${from}|${to}`];
   if (!wire) return;
@@ -334,7 +334,7 @@ function sendPacket(from, to, kind, label, duration) {
   const t0 = performance.now();
   (function frame(now) {
     const p = Math.min(1, (now - t0) / duration), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-    const [x, y] = along(pts, e);
+    const [x, y] = along(pts, e * end);
     g.setAttribute("transform", `translate(${x},${y})`);
     if (p < 1 && g.isConnected) requestAnimationFrame(frame);
   })(t0);
@@ -425,7 +425,8 @@ function apply(i, animate, duration) {
   applyState(e);
   if (animate) {
     clearPackets();
-    if (e.kind === "auth") { sendPacket("coordinator", "sts", "auth", "Entra ID token", duration / 2); later(() => sendPacket("sts", "coordinator", "auth", "Google token", duration / 2), duration / 2); glow("sts"); }
+    if (e.kind === "task") { sendPacket("coordinator", e.from, "task", "Task created", duration, 0.7); later(() => glow(e.from), duration * .8); }
+    else if (e.kind === "auth") { sendPacket("coordinator", "sts", "auth", "Entra ID token", duration / 2); later(() => sendPacket("sts", "coordinator", "auth", "Google token", duration / 2), duration / 2); glow("sts"); }
     else if (e.to) { sendPacket(e.from, e.to, e.kind, e.title.replace(/ \(.*\)$/, ""), duration); later(() => glow(e.to), duration * .8); }
     else glow(e.from);
   }
