@@ -17,10 +17,12 @@ other over [A2A](https://a2a-protocol.org).
 
 ## 📜 `policy_foundry/`
 
-| File                     | What it does                                                                                                                                                                                                                                 |
-|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `travel_policy.md`       | The company travel policy, the agent's only knowledge source                                                                                                                                                                                 |
-| `setup_foundry_agent.py` | Creates the Foundry Prompt agent with [File Search](https://learn.microsoft.com/azure/ai-foundry/agents/how-to/tools/file-search), then publishes its [Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/) and turns on A2A |
+| File                        | What it does                                                                                                                                                                                                                                            |
+|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `travel_policy.md`          | The company travel policy in Markdown, the knowledge source of the File Search agent                                                                                                                                                                    |
+| `travel_policy.pdf`         | The same policy as a PDF, uploaded to Blob Storage for the Foundry IQ agent                                                                                                                                                                             |
+| `setup_foundry_agent.py`    | Creates the Foundry Prompt agent with [File Search](https://learn.microsoft.com/azure/ai-foundry/agents/how-to/tools/file-search), then publishes its [Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/) and turns on A2A            |
+| `setup_foundry_iq_agent.py` | Creates the Foundry IQ variant used in the live demo: a [Foundry IQ](https://learn.microsoft.com/azure/foundry/agents/how-to/foundry-iq-connect) knowledge base over the PDF in Blob Storage, connected to the agent over MCP, with the same Agent Card |
 
 ## 🛫 `booking_adk/`
 

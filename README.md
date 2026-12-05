@@ -63,7 +63,7 @@ flowchart LR
         C["🧭 <b>Travel Coordinator</b><br/>LangGraph · Container Apps"]
         LLM[("🧠 Foundry model<br/>gpt-4.1-mini")]
         P["📜 <b>Travel Policy agent</b><br/>Foundry Prompt agent"]
-        KB[("📄 travel_policy.md<br/>File Search")]
+        KB[("📄 travel_policy.pdf<br/>Foundry IQ")]
     end
 
     subgraph GC["☁️ Google Cloud"]
@@ -204,6 +204,10 @@ You'll need:
    az login
    uv run python -m agents.policy_foundry.setup_foundry_agent
    ```
+
+   This version grounds the agent in `travel_policy.md` with File Search. The live
+   demo uses the Foundry IQ version instead, which reads the policy PDF from Blob
+   Storage: see [the Foundry IQ setup](docs/deployment.md#foundry-iq-variant-policy-pdf-in-blob-storage).
 
 2. Deploy the booking agent to Agent Engine ([Cloud Build](https://docs.cloud.google.com/build/docs/overview) does the work):
 

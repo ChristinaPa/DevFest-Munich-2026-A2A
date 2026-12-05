@@ -6,11 +6,13 @@
     python demo/record_demo.py --url http://localhost:8000  # coordinator running locally
 
 The coordinator URL defaults to `azd env get-value COORDINATOR_URL`. If the deployed
-coordinator requires Entra ID sign-in, record against a local coordinator instead.
+coordinator requires Entra ID sign-in, set COORDINATOR_TOKEN to an access token for
+its API app registration (see docs/deployment.md), or record against a local coordinator.
 """
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -60,7 +62,9 @@ def coordinator_url() -> str:
 
 def record(url: str, scenario: dict) -> dict:
     print(f"> {scenario['title']}")
-    with httpx.Client(timeout=300) as http:
+    token = os.getenv("COORDINATOR_TOKEN")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    with httpx.Client(timeout=300, headers=headers) as http:
         for attempt in (1, 2):
             response = http.post(f"{url}/trip", params={"trace": "true"}, json={"request": scenario["request"]})
             if response.status_code == 200:

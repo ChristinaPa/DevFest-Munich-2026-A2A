@@ -45,6 +45,51 @@ bridge code. The card is served at:
 
 Your user needs **Foundry User** on the Foundry resource.
 
+### Foundry IQ variant: policy PDF in Blob Storage
+
+The live demo uses `setup_foundry_iq_agent.py` instead. The policy is a PDF in a
+private Blob Storage container. A [Foundry IQ](https://learn.microsoft.com/azure/foundry/agents/how-to/foundry-iq-connect)
+blob knowledge source generates a data source, skillset, index, and indexer in
+[Azure AI Search](https://learn.microsoft.com/azure/search/search-what-is-azure-search),
+and the agent queries the knowledge base over MCP. The A2A Agent Card is the same,
+so the coordinator only needs `FOUNDRY_POLICY_AGENT_NAME=travel-policy-agent-iq`.
+
+```text
+travel_policy.pdf (Blob) → data source → indexer → index → knowledge base → MCP → policy agent
+```
+
+One-time setup (all identity-based, no keys):
+
+1. Deploy an embedding model (for example `text-embedding-3-small`) on the Foundry resource.
+2. Create an Azure AI Search service (Basic is enough) with a system-assigned managed identity.
+3. Create a storage account with a container named `travel-policy`, and upload `agents/policy_foundry/travel_policy.pdf`.
+4. If your organization forces storage accounts to be private, put the storage account
+   and the search service in one [network security perimeter](https://learn.microsoft.com/azure/search/search-security-network-security-perimeter):
+   storage in **Enforced** mode with public access `SecuredByPerimeter`, search in
+   **Learning** mode so Foundry can still reach it. Add an inbound IP rule for the
+   machine you upload from. The perimeter logs show the IP Azure sees, which can
+   differ from your public IP behind a corporate network.
+5. Assign roles:
+
+   | Principal                     | Role                                                      | Scope            |
+   |-------------------------------|-----------------------------------------------------------|------------------|
+   | Search managed identity       | Storage Blob Data Reader                                  | Storage account  |
+   | Search managed identity       | Cognitive Services OpenAI User                            | Foundry resource |
+   | Foundry project identity      | Search Index Data Reader, Search Service Contributor      | Search service   |
+   | You                           | Search Service Contributor, Search Index Data Contributor | Search service   |
+   | You                           | Storage Blob Data Contributor                             | Storage account  |
+
+6. Set the `FOUNDRY_IQ_*` variables from `.env.example`, then run:
+
+   ```bash
+   uv run python -m agents.policy_foundry.setup_foundry_iq_agent
+   ```
+
+To change the policy, upload a new PDF to the container and run the indexer
+(portal or rerun the script). The agent instructions limit each knowledge base
+call to two query variants, because `knowledge_base_retrieve` rejects calls
+with more than three.
+
 ## 2. Booking agent on Vertex AI Agent Engine
 
 One-time Google Cloud setup (replace the project ID):
